@@ -66,6 +66,7 @@ function buildSeedDb() {
       { id: 2, name: "Sunita Bai", username: "sunita", password: "staff123", role: "Cashier", status: "active", permissions: { dashboard: false, pos: true, products: false, inventory: true, purchases: false, customers: true, reports: false } },
       { id: 3, name: "Amit Sharma", username: "amit", password: "staff123", role: "Staff", status: "active", permissions: { dashboard: false, pos: false, products: true, inventory: true, purchases: true, customers: false, reports: false } }
     ],
+    paymentReceiptCounter: 0,  // tracks PR-XXXX sequential numbering
   };
 }
 
@@ -75,7 +76,11 @@ try {
   if (!db.users || db.users.length === 0) {
     db.users = buildSeedDb().users;
   }
-  console.log(`Loaded DB: ${db.products.length} products`);
+  // Ensure paymentReceiptCounter exists for older db.json files
+  if (typeof db.paymentReceiptCounter !== "number") {
+    db.paymentReceiptCounter = 0;
+  }
+  console.log(`Loaded DB: ${db.products.length} products, PR counter: ${db.paymentReceiptCounter}`);
 } catch (e) {
   db = buildSeedDb();
   console.log(`Seeded DB: ${db.products.length} products`);
@@ -559,30 +564,253 @@ app.post("/api/customers/merge", async (req, res) => {
   res.json({ success: true, customer: target });
 });
 
+// ── Bulk Load Khata Customers ────────────────────────────────────────────────
+app.post("/api/customers/bulk", async (req, res) => {
+  const { customers, duplicateAction = "skip", businessDate } = req.body;
+  if (!Array.isArray(customers) || customers.length === 0) {
+    return res.status(400).json({ error: "No customers provided for bulk load" });
+  }
+
+  const effectiveBusinessDate = (businessDate && /^\d{4}-\d{2}-\d{2}$/.test(businessDate))
+    ? businessDate
+    : getBusinessDate();
+  const displayDate = new Date(effectiveBusinessDate + "T00:00:00").toLocaleDateString("en-GB", {
+    day: "2-digit", month: "short", year: "numeric"
+  });
+
+  let addedCount = 0;
+  let skippedCount = 0;
+  let updatedCount = 0;
+  const errors = [];
+  const addedCustomers = [];
+
+  for (let idx = 0; idx < customers.length; idx++) {
+    const raw = customers[idx];
+    const rowNum = idx + 1;
+
+    const name = String(raw.name || raw["Customer Name"] || "").trim();
+    if (!name) {
+      errors.push({ row: rowNum, customer: name || "—", error: "Customer Name is required" });
+      continue;
+    }
+
+    const phone = String(raw.phone || raw["Phone"] || "").trim();
+    const type = String(raw.type || raw["Customer Type"] || "Retail").trim() || "Retail";
+    const email = String(raw.email || raw["Email"] || "").trim();
+    const company = String(raw.company || raw["Company"] || "").trim();
+    const gstin = String(raw.gstin || raw["GSTIN"] || "").trim();
+    const creditLimit = Number(raw.creditLimit || raw["Credit Limit"]) || 0;
+    const openingBalance = Number(raw.openingBalance || raw["Opening Balance"]) || 0;
+    const notes = String(raw.notes || raw["Notes"] || "").trim();
+    const photo = String(raw.photo || raw["Photo"] || "").trim();
+
+    // Duplicate detection by phone or name
+    const existing = db.customers.find(c =>
+      (phone && c.phone === phone) ||
+      (c.name.toLowerCase() === name.toLowerCase())
+    );
+
+    if (existing) {
+      if (duplicateAction === "skip") {
+        skippedCount++;
+        continue;
+      } else if (duplicateAction === "update") {
+        existing.type = type || existing.type;
+        existing.email = email || existing.email;
+        existing.company = company || existing.company;
+        existing.gstin = gstin || existing.gstin;
+        existing.creditLimit = creditLimit || existing.creditLimit;
+        existing.photo = photo || existing.photo;
+
+        if (openingBalance > 0) {
+          if (!existing.khata) existing.khata = [];
+          const newDue = Math.round(((existing.dueAmount || 0) + openingBalance) * 100) / 100;
+          existing.dueAmount = newDue;
+          existing.khata.unshift({
+            id: `OB-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+            date: displayDate,
+            businessDate: effectiveBusinessDate,
+            type: "credit",
+            amount: Math.round(openingBalance * 100) / 100,
+            balance: newDue,
+            note: notes ? `Opening Balance: ${notes}` : "Opening Balance",
+            createdAt: new Date().toISOString(),
+          });
+        }
+        updatedCount++;
+        addedCustomers.push(existing);
+        continue;
+      }
+    }
+
+    // Create new customer
+    const nextId = db.customers.reduce((max, c) => Math.max(max, c.id), 0) + 1;
+    const newCustomer = {
+      id: nextId,
+      name,
+      phone: phone || `90000${String(nextId).padStart(5, '0')}`,
+      email,
+      type,
+      company: company || undefined,
+      gstin: gstin || undefined,
+      total: 0,
+      visits: 1,
+      lastVisit: displayDate,
+      dueAmount: openingBalance > 0 ? Math.round(openingBalance * 100) / 100 : 0,
+      creditLimit,
+      photo: photo || undefined,
+      khata: openingBalance > 0 ? [{
+        id: `OB-${nextId}`,
+        date: displayDate,
+        businessDate: effectiveBusinessDate,
+        type: "credit",
+        amount: Math.round(openingBalance * 100) / 100,
+        balance: Math.round(openingBalance * 100) / 100,
+        note: notes ? `Opening Balance: ${notes}` : "Opening Balance",
+        createdAt: new Date().toISOString(),
+      }] : []
+    };
+
+    db.customers.push(newCustomer);
+    addedCustomers.push(newCustomer);
+    addedCount++;
+  }
+
+  await persistDb();
+
+  res.json({
+    success: true,
+    totalRecords: customers.length,
+    addedCount,
+    updatedCount,
+    skippedCount,
+    errorsCount: errors.length,
+    errors,
+    customers: addedCustomers,
+  });
+});
+
+// ── GET next PR number (preview, does NOT increment) ──────────────────────────
+app.get("/api/payment-receipts/next-number", (req, res) => {
+  const nextNum = (db.paymentReceiptCounter || 0) + 1;
+  res.json({ receiptNumber: `PR-${String(nextNum).padStart(4, "0")}` });
+});
+
+// ── GET all payment received records across all customers ─────────────────────
+app.get("/api/payment-receipts", (req, res) => {
+  const { customerId, paymentMethod, startDate, endDate, search } = req.query;
+  const allPayments = [];
+  
+  (db.customers || []).forEach(c => {
+    (c.khata || []).forEach(k => {
+      if (k.type === "payment") {
+        allPayments.push({
+          ...k,
+          customerId: c.id,
+          customerName: c.name,
+          customerPhone: c.phone,
+          customerType: c.type,
+          customerCompany: c.company,
+        });
+      }
+    });
+  });
+
+  let filtered = allPayments;
+
+  if (customerId) {
+    filtered = filtered.filter(p => String(p.customerId) === String(customerId));
+  }
+  if (paymentMethod && paymentMethod !== "All") {
+    filtered = filtered.filter(p => (p.paymentMethod || "Cash").toLowerCase() === paymentMethod.toLowerCase());
+  }
+  if (startDate && endDate) {
+    filtered = filtered.filter(p => {
+      const pDate = p.businessDate || (p.createdAt ? p.createdAt.slice(0, 10) : "");
+      return pDate >= startDate && pDate <= endDate;
+    });
+  }
+  if (search && search.trim()) {
+    const q = search.trim().toLowerCase();
+    filtered = filtered.filter(p => 
+      p.customerName.toLowerCase().includes(q) ||
+      p.customerPhone.includes(q) ||
+      (p.receiptNumber && p.receiptNumber.toLowerCase().includes(q)) ||
+      (p.referenceId && p.referenceId.toLowerCase().includes(q)) ||
+      (p.note && p.note.toLowerCase().includes(q))
+    );
+  }
+
+  // Sort latest first
+  filtered.sort((a, b) => new Date(b.createdAt || b.date).getTime() - new Date(a.createdAt || a.date).getTime());
+
+  res.json({ payments: filtered, totalCount: filtered.length, totalAmount: filtered.reduce((sum, p) => sum + (p.amount || 0), 0) });
+});
+
 app.post("/api/customers/:id/payment", async (req, res) => {
-   const id = Number(req.params.id);
-   const { amount, note } = req.body;
-   const customer = db.customers.find(c => c.id === id);
-   if (!customer) return res.status(404).json({ error: "Customer not found" });
-   if (typeof amount !== "number" || amount <= 0) return res.status(400).json({ error: "Invalid payment amount" });
+  const id = Number(req.params.id);
+  const {
+    amount,
+    note,
+    paymentMethod,
+    businessDate,
+    referenceId,
+    notes,
+    submissionId,     // idempotency key to prevent duplicate submissions
+  } = req.body;
 
-   const newDue = Math.max(0, (customer.dueAmount || 0) - amount);
-   customer.dueAmount = newDue;
-   
-   if (!customer.khata) customer.khata = [];
-   const paymentId = `PAY-${Math.floor(Math.random() * 100000)}`;
-   
-   customer.khata.unshift({
-      id: paymentId,
-      date: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }),
-      type: "payment",
-      amount: amount,
-      balance: newDue,
-      note: note || "Cash Payment Received"
-   });
+  const customer = db.customers.find(c => c.id === id);
+  if (!customer) return res.status(404).json({ error: "Customer not found" });
+  if (typeof amount !== "number" || amount <= 0) return res.status(400).json({ error: "Invalid payment amount" });
 
-   await persistDb();
-   res.json({ success: true, customer });
+  // ── Idempotency: reject duplicate submission within the same session ──────
+  if (submissionId) {
+    const alreadyExists = (customer.khata || []).some(k => k.submissionId === submissionId);
+    if (alreadyExists) {
+      return res.status(409).json({ error: "Duplicate payment submission", customer });
+    }
+  }
+
+  // ── Generate sequential PR-XXXX receipt number ─────────────────────────────
+  if (typeof db.paymentReceiptCounter !== "number") db.paymentReceiptCounter = 0;
+  db.paymentReceiptCounter += 1;
+  const receiptNumber = `PR-${String(db.paymentReceiptCounter).padStart(4, "0")}`;
+
+  // ── Use frontend business date, fall back to server date ─────────────────
+  const effectiveDate = (businessDate && /^\d{4}-\d{2}-\d{2}$/.test(businessDate))
+    ? businessDate
+    : getBusinessDate();
+  const displayDate = new Date(effectiveDate + "T00:00:00").toLocaleDateString("en-GB", {
+    day: "2-digit", month: "short", year: "numeric"
+  });
+
+  const prevDue = customer.dueAmount || 0;
+  const newDue = Math.max(0, prevDue - amount);
+  customer.dueAmount = Math.round(newDue * 100) / 100;
+
+  if (!customer.khata) customer.khata = [];
+
+  const paymentRecord = {
+    id: receiptNumber,
+    receiptNumber,
+    date: displayDate,
+    businessDate: effectiveDate,
+    type: "payment",
+    amount: Math.round(amount * 100) / 100,
+    balance: Math.round(newDue * 100) / 100,
+    previousBalance: Math.round(prevDue * 100) / 100,
+    note: notes || note || "",
+    paymentMethod: paymentMethod || "Cash",
+    referenceId: referenceId || "",
+    createdAt: new Date().toISOString(),
+    submissionId: submissionId || null,
+  };
+
+  customer.khata.unshift(paymentRecord);
+
+  await persistDb();
+  console.log(`[Payment] ${receiptNumber}: ₹${amount} from ${customer.name} via ${paymentMethod || "Cash"} on ${displayDate}`);
+  res.json({ success: true, customer, receiptNumber, paymentRecord });
 });
 
 // ── Purchases ─────────────────────────────────────────────────────────────────
@@ -710,16 +938,19 @@ app.post("/api/sales", async (req, res) => {
   if (paymentMethod === "Khata" && customer) {
     const custData = db.customers.find(c => c.name === customer);
     if (custData) {
-       const newDue = (custData.dueAmount || 0) + total;
+       const newDue = Math.round(((custData.dueAmount || 0) + total) * 100) / 100;
        custData.dueAmount = newDue;
        if (!custData.khata) custData.khata = [];
+       const displayBillDate = new Date(effectiveBillDate + "T00:00:00").toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
        custData.khata.unshift({
           id: `INV-${sale.id}`,
-          date: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }),
+          date: displayBillDate,
+          businessDate: effectiveBillDate,
           type: "credit",
-          amount: total,
+          amount: Math.round(total * 100) / 100,
           balance: newDue,
-          note: `Bill #${sale.id}`
+          note: `Bill #${nextBillNumber || sale.id}`,
+          createdAt: new Date().toISOString(),
        });
     }
   }

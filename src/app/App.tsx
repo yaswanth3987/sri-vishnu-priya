@@ -65,6 +65,14 @@ interface KhataRecord {
   balance: number;
   note?: string;
   invoiceId?: string;
+  // Payment-specific fields (populated for type === "payment")
+  receiptNumber?: string;
+  paymentMethod?: string;
+  referenceId?: string;
+  previousBalance?: number;
+  businessDate?: string;
+  createdAt?: string;
+  submissionId?: string;
 }
 
 interface Customer {
@@ -82,6 +90,7 @@ interface Customer {
   dueAmount?: number;
   creditLimit?: number;
   khata?: KhataRecord[];
+  photo?: string;
 }
 
 interface Purchase {
@@ -242,13 +251,14 @@ const allNavItems = [
   { id: "settings", icon: Settings, label: "Settings" },
 ];
 
-function Sidebar({ screen, setScreen, portalMode, tabPortalOptions, userName, currentUser }: {
+function Sidebar({ screen, setScreen, portalMode, tabPortalOptions, userName, currentUser, setPortalMode }: {
   screen: Screen;
   setScreen: (s: Screen) => void;
   portalMode: PortalMode;
   tabPortalOptions: Record<string, boolean>;
   userName: string;
   currentUser: User | null;
+  setPortalMode: (m: PortalMode) => void;
 }) {
   const visibleItems = portalMode === "admin"
     ? allNavItems
@@ -258,7 +268,7 @@ function Sidebar({ screen, setScreen, portalMode, tabPortalOptions, userName, cu
       // Use user's role permissions if available, fall back to tabPortalOptions
       const userPerms = currentUser?.permissions;
       if (userPerms && item.id in userPerms) return userPerms[item.id] === true;
-      return tabPortalOptions[item.id] === true;
+      return tabPortalOptions && tabPortalOptions[item.id] === true;
     });
 
   const isTablet = portalMode === "tablet";
@@ -305,6 +315,25 @@ function Sidebar({ screen, setScreen, portalMode, tabPortalOptions, userName, cu
       </nav>
       {/* Footer */}
       <div className="px-3 pb-4 space-y-1 border-t pt-3" style={{ borderColor: "var(--sidebar-border)" }}>
+        {currentUser?.role === "Admin" && (
+          <button
+            onClick={() => {
+              const newMode = portalMode === "admin" ? "tablet" : "admin";
+              setPortalMode(newMode);
+              if (newMode === "tablet") {
+                const permScreenOrder: Screen[] = ["pos", "dashboard", "products", "inventory", "purchases", "customers", "history", "reports"];
+                const firstAllowed = permScreenOrder.find(s => tabPortalOptions && tabPortalOptions[s] === true);
+                setScreen(firstAllowed || "pos");
+              } else {
+                setScreen("dashboard");
+              }
+            }}
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-black text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 transition-all mb-2"
+          >
+            <AlertTriangle className="w-4 h-4 text-amber-400" />
+            <span>{portalMode === "admin" ? "STAFF TABLET VIEW" : "BACK TO ADMIN VIEW"}</span>
+          </button>
+        )}
         {!isTablet && (
           <button
             onClick={() => setScreen("receipt")}
@@ -1271,6 +1300,12 @@ function POSScreen({
   const [customerCompany, setCustomerCompany] = useState("");
   const [showCheckoutModal, setShowCheckoutModal] = useState(false);
 
+  // Quick-add directly to cart states
+  const [quickName, setQuickName] = useState("");
+  const [quickPrice, setQuickPrice] = useState("");
+  const [saveToInventory, setSaveToInventory] = useState(false);
+  const [showQuickSuggestions, setShowQuickSuggestions] = useState(false);
+
   // New Customer Selection State
   const [customerSearch, setCustomerSearch] = useState("");
   const [customerTypeFilter, setCustomerTypeFilter] = useState("All");
@@ -1324,6 +1359,12 @@ function POSScreen({
       return matchCat && matchSearch;
     });
   }, [productRows, activeCategory, search]);
+
+  const quickSuggestions = useMemo(() => {
+    if (!quickName.trim()) return [];
+    const q = quickName.toLowerCase();
+    return productRows.filter(p => p.name.toLowerCase().includes(q)).slice(0, 5);
+  }, [productRows, quickName]);
 
   const openAdd = () => {
     setEditId(null);
@@ -1478,6 +1519,21 @@ function POSScreen({
       ...prev,
       { id, name: quickItemPending.name, price: quickItemPending.price, qty: requested, category: "Custom", gst: 0 },
     ]);
+
+    if (saveToInventory) {
+      // Save custom item to the inventory catalog
+      onSaveProduct({
+        id,
+        name: quickItemPending.name,
+        price: quickItemPending.price,
+        category: "Stationery",
+        gst: defaultGstRate,
+        stock: 100, // Pre-fill with positive stock
+        supplier: "", // Required field
+      });
+      setSaveToInventory(false);
+    }
+
     setQuickItemPending(null);
     setQuickName("");
     setQuickPrice("");
@@ -1488,10 +1544,6 @@ function POSScreen({
     setQuickItemPending(null);
     setTimeout(() => searchInputRef.current?.focus(), 50);
   };
-
-  // Quick-add directly to cart without saving
-  const [quickName, setQuickName] = useState("");
-  const [quickPrice, setQuickPrice] = useState("");
 
   // Opens the custom item qty popup (no inline qty field in the bar anymore)
   const quickAddToCart = () => {
@@ -1598,27 +1650,69 @@ function POSScreen({
         {/* Quick Add to Cart bar */}
         <div className="px-4 pt-4 pb-3 border-b border-border bg-blue-50">
           <p className="text-xs font-semibold text-blue-700 mb-2">Quick Add to Cart</p>
-          <div className="flex gap-2">
-            <input
-              value={quickName} onChange={e => setQuickName(e.target.value)}
-              className="flex-1 px-3 py-2 rounded-lg border border-border bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              placeholder="Item name..."
-              onKeyDown={e => e.key === "Enter" && quickAddToCart()}
-            />
+          <div className="flex gap-2 items-center flex-wrap">
+            <div className="relative flex-1 min-w-[200px]">
+              <input
+                value={quickName}
+                onChange={e => {
+                  setQuickName(e.target.value);
+                  setShowQuickSuggestions(true);
+                }}
+                onFocus={() => setShowQuickSuggestions(true)}
+                onBlur={() => setTimeout(() => setShowQuickSuggestions(false), 250)}
+                className="w-full px-3 py-2 rounded-lg border border-border bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium"
+                placeholder="Item name..."
+                onKeyDown={e => e.key === "Enter" && quickAddToCart()}
+              />
+              {showQuickSuggestions && quickSuggestions.length > 0 && (
+                <div className="absolute left-0 right-0 top-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg z-50 overflow-hidden divide-y divide-gray-100 max-h-48 overflow-y-auto">
+                  {quickSuggestions.map(p => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onMouseDown={() => {
+                        setQuickName(p.name);
+                        setQuickPrice(String(p.price));
+                        setShowQuickSuggestions(false);
+                      }}
+                      className="w-full px-3 py-2 text-left text-xs hover:bg-blue-50 transition-colors flex justify-between items-center"
+                    >
+                      <span className="font-semibold text-gray-800">{p.name}</span>
+                      <span className="text-[10px] bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded font-bold">
+                        ₹{p.price} (Saved)
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
             <input
               value={quickPrice} onChange={e => setQuickPrice(e.target.value)}
               type="number" min="0"
-              className="w-24 px-3 py-2 rounded-lg border border-border bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-24 px-3 py-2 rounded-lg border border-border bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 font-bold"
               placeholder="₹ Price"
               style={{ fontFamily: "JetBrains Mono, monospace" }}
               onKeyDown={e => e.key === "Enter" && quickAddToCart()}
             />
             <button
               onClick={quickAddToCart}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 active:scale-95 transition-all flex items-center gap-1.5"
+              className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 active:scale-95 transition-all flex items-center gap-1.5 shadow-sm"
             >
               <Plus className="w-4 h-4" /> Add
             </button>
+          </div>
+          {/* Saved Item Toggle Option */}
+          <div className="mt-2.5 flex items-center gap-2">
+            <label className="flex items-center gap-1.5 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={saveToInventory}
+                onChange={e => setSaveToInventory(e.target.checked)}
+                className="rounded border-gray-300 text-blue-600 focus:ring-blue-500 w-3.5 h-3.5"
+              />
+              <span className="text-[11px] font-bold text-blue-700">Save Item to Inventory</span>
+            </label>
+            <span className="text-[10px] text-blue-500/70">• Checks catalog automatically. Select suggestions above to quick-add saved items.</span>
           </div>
         </div>
 
@@ -3353,7 +3447,11 @@ function InventoryScreen({ productRows, sales, onRefresh }: { productRows: Produ
 }
 
 // ─── Purchases ────────────────────────────────────────────────────────────────
-function PurchasesScreen({ purchases, onAddPurchase }: { purchases: Purchase[]; onAddPurchase: (purchase: Omit<Purchase, "id" | "status">) => void }) {
+function PurchasesScreen({ purchases, onAddPurchase, setScreen }: {
+  purchases: Purchase[];
+  onAddPurchase: (purchase: Omit<Purchase, "id" | "status">) => void;
+  setScreen: (s: Screen) => void;
+}) {
   const [showAdd, setShowAdd] = useState(false);
   const [supplier, setSupplier] = useState("Navneet Education");
   const [invoice, setInvoice] = useState("");
@@ -3421,9 +3519,14 @@ function PurchasesScreen({ purchases, onAddPurchase }: { purchases: Purchase[]; 
       <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
         <div className="p-4 border-b border-border flex items-center justify-between">
           <h3 className="font-semibold text-sm text-foreground">Purchase Orders</h3>
-          <button onClick={() => setShowAdd(true)} className="flex items-center gap-2 px-3 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-medium hover:bg-blue-700 transition-colors">
-            <Plus className="w-3.5 h-3.5" /> New Purchase
-          </button>
+          <div className="flex items-center gap-2">
+            <button onClick={() => setScreen("products")} className="flex items-center gap-2 px-3 py-1.5 bg-white border border-gray-300 text-gray-700 rounded-lg text-xs font-medium hover:bg-gray-50 transition-colors shadow-sm">
+              <Package className="w-3.5 h-3.5 text-blue-600" /> View Products Catalog
+            </button>
+            <button onClick={() => setShowAdd(true)} className="flex items-center gap-2 px-3 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-medium hover:bg-blue-700 transition-colors">
+              <Plus className="w-3.5 h-3.5" /> New Purchase
+            </button>
+          </div>
         </div>
         <table className="w-full text-sm">
           <thead className="bg-gray-50 border-b border-border">
@@ -3467,9 +3570,18 @@ function PurchasesScreen({ purchases, onAddPurchase }: { purchases: Purchase[]; 
             <div className="space-y-3">
               <div>
                 <label className="block text-xs font-medium text-foreground mb-1">Supplier</label>
-                <select value={supplier} onChange={e => setSupplier(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-border text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50">
-                  {["Navneet Education", "ITC Ltd.", "Reynolds India", "Faber-Castell", "NCERT Publications"].map(s => <option key={s}>{s}</option>)}
-                </select>
+                <input
+                  list="suppliers-datalist"
+                  value={supplier}
+                  onChange={e => setSupplier(e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg border border-border text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50 font-medium"
+                  placeholder="Type or select supplier..."
+                />
+                <datalist id="suppliers-datalist">
+                  {["Navneet Education", "ITC Ltd.", "Reynolds India", "Faber-Castell", "NCERT Publications"].map(s => (
+                    <option key={s} value={s} />
+                  ))}
+                </datalist>
               </div>
               <div>
                 <label className="block text-xs font-medium text-foreground mb-1">Invoice Number</label>
@@ -3538,14 +3650,1031 @@ function PurchasesScreen({ purchases, onAddPurchase }: { purchases: Purchase[]; 
   );
 }
 
+// ─── Khata Payment Receipt Modal ─────────────────────────────────────────────
+function KhataPaymentReceiptModal({
+  receipt,
+  settings,
+  onClose,
+}: {
+  receipt: {
+    receiptNumber: string;
+    date: string;
+    customerName: string;
+    customerType?: string;
+    customerPhone?: string;
+    customerCompany?: string;
+    previousBalance: number;
+    amountReceived: number;
+    remainingBalance: number;
+    paymentMethod: string;
+    referenceId?: string;
+    note?: string;
+  };
+  settings: any;
+  onClose: () => void;
+}) {
+  const handlePrint = () => {
+    window.print();
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[70] p-4 overflow-y-auto print:p-0 print:bg-white print:static">
+      <div id="printable-receipt" className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden border border-gray-200 print:shadow-none print:border-none print:w-full print:max-w-none">
+        {/* Modal Controls (Hidden during print) */}
+        <div className="p-4 bg-gray-900 text-white flex items-center justify-between print:hidden">
+          <div className="flex items-center gap-2">
+            <Receipt className="w-5 h-5 text-emerald-400" />
+            <h3 className="font-bold text-sm">Payment Receipt #{receipt.receiptNumber}</h3>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={handlePrint}
+              className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold text-xs flex items-center gap-1.5 transition-colors shadow-sm"
+            >
+              <Printer className="w-3.5 h-3.5" /> Print Receipt
+            </button>
+            <button
+              onClick={onClose}
+              className="p-1.5 rounded-lg hover:bg-gray-800 text-gray-400 hover:text-white transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Printable Receipt Body */}
+        <div className="p-6 space-y-5 text-gray-900 print:p-0">
+          {/* Shop Header */}
+          <div className="text-center border-b pb-4">
+            {settings?.logo && (
+              <img
+                src={settings.logo}
+                alt="Logo"
+                className="h-12 mx-auto mb-2 object-contain"
+              />
+            )}
+            <h2 className="text-xl font-black uppercase tracking-tight text-gray-900">
+              {settings?.shopName || "Sri Vishnu Priya Store"}
+            </h2>
+            {settings?.shopSubtitle && (
+              <p className="text-xs text-gray-600 font-medium">
+                {settings.shopSubtitle}
+              </p>
+            )}
+            <p className="text-xs text-gray-500 mt-1">
+              {settings?.address} {settings?.phone ? `• Ph: ${settings.phone}` : ""}
+            </p>
+            {settings?.gstIn && (
+              <p className="text-xs font-mono text-gray-500">
+                GSTIN: {settings.gstIn}
+              </p>
+            )}
+          </div>
+
+          {/* Title Banner */}
+          <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-center">
+            <p className="text-base font-black text-emerald-800 tracking-wider uppercase">
+              KHATA PAYMENT RECEIPT
+            </p>
+            <p className="text-[11px] text-emerald-600 font-semibold">
+              Settlement against existing customer balance (Not a Sale Bill)
+            </p>
+          </div>
+
+          {/* Receipt Meta Details */}
+          <div className="grid grid-cols-2 gap-3 text-xs bg-gray-50 p-3 rounded-lg border border-gray-200">
+            <div>
+              <p className="text-gray-500 font-medium">Receipt No:</p>
+              <p className="font-bold font-mono text-sm text-gray-900">
+                {receipt.receiptNumber}
+              </p>
+            </div>
+            <div>
+              <p className="text-gray-500 font-medium">Date (Business Date):</p>
+              <p className="font-bold text-gray-900">{receipt.date}</p>
+            </div>
+            <div>
+              <p className="text-gray-500 font-medium">Payment Method:</p>
+              <p className="font-bold text-emerald-700">{receipt.paymentMethod}</p>
+            </div>
+            <div>
+              <p className="text-gray-500 font-medium">Reference ID:</p>
+              <p className="font-mono text-gray-900 font-semibold">
+                {receipt.referenceId || "—"}
+              </p>
+            </div>
+          </div>
+
+          {/* Customer Details Box */}
+          <div className="border border-gray-200 rounded-lg p-3 text-xs">
+            <p className="text-gray-400 font-bold text-[10px] uppercase tracking-wider mb-1">
+              Customer Information
+            </p>
+            <p className="text-sm font-bold text-gray-900">{receipt.customerName}</p>
+            <div className="flex items-center gap-3 text-gray-600 mt-0.5">
+              <span>{receipt.customerType || "Retail Customer"}</span>
+              {receipt.customerPhone && (
+                <span>• Ph: {receipt.customerPhone}</span>
+              )}
+              {receipt.customerCompany && (
+                <span>• {receipt.customerCompany}</span>
+              )}
+            </div>
+          </div>
+
+          {/* Balance Calculation Table */}
+          <div className="border border-gray-300 rounded-lg overflow-hidden text-xs">
+            <div className="bg-gray-100 px-4 py-2 border-b border-gray-300 flex justify-between font-bold text-gray-700">
+              <span>Description</span>
+              <span>Amount</span>
+            </div>
+            <div className="divide-y divide-gray-200">
+              <div className="px-4 py-2 flex justify-between">
+                <span className="text-gray-600">Previous Outstanding Balance</span>
+                <span className="font-mono font-semibold text-gray-800">
+                  ₹{receipt.previousBalance.toLocaleString("en-IN")}
+                </span>
+              </div>
+              <div className="px-4 py-2.5 flex justify-between bg-emerald-50 font-bold text-emerald-900">
+                <span>Amount Received (-)</span>
+                <span className="font-mono text-sm text-emerald-700">
+                  ₹{receipt.amountReceived.toLocaleString("en-IN")}
+                </span>
+              </div>
+              <div className="px-4 py-3 flex justify-between bg-gray-900 text-white font-black text-sm">
+                <span>Remaining Khata Balance</span>
+                <span className="font-mono">
+                  ₹{receipt.remainingBalance.toLocaleString("en-IN")}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Notes */}
+          {receipt.note && (
+            <div className="text-xs bg-amber-50 border border-amber-200 rounded-lg p-2.5">
+              <p className="font-semibold text-amber-900">Notes / Remarks:</p>
+              <p className="text-amber-800 mt-0.5">{receipt.note}</p>
+            </div>
+          )}
+
+          {/* Signature & Disclaimer */}
+          <div className="pt-4 border-t border-gray-200 flex justify-between items-end">
+            <div className="max-w-[220px]">
+              <p className="text-[10px] text-gray-500 leading-tight">
+                Thank you for your payment. Please retain this receipt for your financial records.
+              </p>
+            </div>
+            <div className="text-right">
+              {settings?.signature ? (
+                <img
+                  src={settings.signature}
+                  alt="Authorized Signature"
+                  className="h-10 ml-auto object-contain mb-1"
+                />
+              ) : (
+                <div className="h-10 border-b border-dashed border-gray-400 w-32 ml-auto mb-1" />
+              )}
+              <p className="text-[10px] font-bold text-gray-600 uppercase">
+                Authorized Signature
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Khata Payment Modal Component ────────────────────────────────────────────
+function KhataPaymentModal({
+  customers,
+  initialCustomer,
+  businessDate,
+  onClose,
+  onRecordPayment,
+}: {
+  customers: Customer[];
+  initialCustomer?: Customer | null;
+  businessDate: string;
+  onClose: () => void;
+  onRecordPayment: (id: number, paymentData: any) => Promise<any>;
+}) {
+  const [selectedCustId, setSelectedCustId] = useState<number | string>(
+    initialCustomer ? initialCustomer.id : ""
+  );
+  const [searchCust, setSearchCust] = useState("");
+  const [amount, setAmount] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState("Cash");
+  const [referenceId, setReferenceId] = useState("");
+  const [notes, setNotes] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
+  const [showOverpaymentWarning, setShowOverpaymentWarning] = useState(false);
+
+  // Success view state
+  const [successData, setSuccessData] = useState<{
+    customer: Customer;
+    amount: number;
+    remaining: number;
+    receiptNumber: string;
+    paymentRecord: any;
+  } | null>(null);
+
+  const [showReceipt, setShowReceipt] = useState(false);
+
+  const selectedCustomer = useMemo(() => {
+    return customers.find(c => String(c.id) === String(selectedCustId)) || null;
+  }, [customers, selectedCustId]);
+
+  const filteredCustomerList = useMemo(() => {
+    if (!searchCust.trim()) return customers;
+    const q = searchCust.toLowerCase();
+    return customers.filter(
+      c => c.name.toLowerCase().includes(q) || c.phone.includes(q)
+    );
+  }, [customers, searchCust]);
+
+  const outstanding = selectedCustomer?.dueAmount || 0;
+  const numericAmount = Number(amount) || 0;
+  const overpaymentExcess = Math.max(0, numericAmount - outstanding);
+
+  const handleConfirm = async () => {
+    if (!selectedCustomer) {
+      setErrorMsg("Please select a Khata customer.");
+      return;
+    }
+    if (numericAmount <= 0) {
+      setErrorMsg("Please enter a valid amount greater than ₹0.");
+      return;
+    }
+
+    // Check overpayment confirmation
+    if (numericAmount > outstanding && !showOverpaymentWarning) {
+      setShowOverpaymentWarning(true);
+      return;
+    }
+
+    setErrorMsg("");
+    setSubmitting(true);
+
+    try {
+      const submissionId = `SUB-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
+      const result = await onRecordPayment(selectedCustomer.id, {
+        amount: numericAmount,
+        paymentMethod,
+        businessDate,
+        referenceId: referenceId.trim(),
+        notes: notes.trim(),
+        submissionId,
+      });
+
+      const updatedCust = result?.customer || {
+        ...selectedCustomer,
+        dueAmount: Math.max(0, outstanding - numericAmount),
+      };
+
+      setSuccessData({
+        customer: updatedCust,
+        amount: numericAmount,
+        remaining: updatedCust.dueAmount || 0,
+        receiptNumber: result?.receiptNumber || result?.paymentRecord?.receiptNumber || "PR-REC",
+        paymentRecord: result?.paymentRecord || {
+          receiptNumber: result?.receiptNumber || "PR-REC",
+          date: new Date(businessDate + "T00:00:00").toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }),
+          customerName: updatedCust.name,
+          customerType: updatedCust.type,
+          customerPhone: updatedCust.phone,
+          customerCompany: updatedCust.company,
+          previousBalance: outstanding,
+          amountReceived: numericAmount,
+          remainingBalance: updatedCust.dueAmount || 0,
+          paymentMethod,
+          referenceId,
+          note: notes,
+        },
+      });
+    } catch (err: any) {
+      setErrorMsg(err.message || "Failed to record payment. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const businessDateDisplay = useMemo(() => {
+    try {
+      return new Date(businessDate + "T00:00:00").toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      });
+    } catch {
+      return businessDate;
+    }
+  }, [businessDate]);
+
+  if (showReceipt && successData) {
+    return (
+      <KhataPaymentReceiptModal
+        receipt={{
+          receiptNumber: successData.receiptNumber,
+          date: businessDateDisplay,
+          customerName: successData.customer.name,
+          customerType: successData.customer.type,
+          customerPhone: successData.customer.phone,
+          customerCompany: successData.customer.company,
+          previousBalance: successData.customer.dueAmount! + successData.amount,
+          amountReceived: successData.amount,
+          remainingBalance: successData.remaining,
+          paymentMethod,
+          referenceId,
+          note: notes,
+        }}
+        settings={{}}
+        onClose={() => setShowReceipt(false)}
+      />
+    );
+  }
+
+  return (
+    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[60] p-4 overflow-y-auto">
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-gray-200">
+        {/* Header */}
+        <div className="bg-gradient-to-r from-emerald-700 to-teal-800 text-white p-5 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-lg bg-emerald-500/30 flex items-center justify-center border border-emerald-400/40">
+              <CreditCard className="w-5 h-5 text-emerald-200" />
+            </div>
+            <div>
+              <h2 className="font-bold text-base leading-snug">Khata Payment Received</h2>
+              <p className="text-xs text-emerald-200 font-medium">Record money received against Khata balance</p>
+            </div>
+          </div>
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-white/10 text-emerald-200 hover:text-white transition-colors">
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Success View */}
+        {successData ? (
+          <div className="p-6 text-center space-y-5">
+            <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-inner">
+              <CheckCircle className="w-8 h-8" />
+            </div>
+
+            <div>
+              <span className="text-xs font-mono font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">
+                Receipt #{successData.receiptNumber}
+              </span>
+              <h3 className="text-lg font-bold text-gray-900 mt-2">
+                Payment of ₹{successData.amount.toLocaleString("en-IN")} Received!
+              </h3>
+              <p className="text-sm text-gray-600 mt-1">
+                Recorded for <strong>{successData.customer.name}</strong>
+              </p>
+            </div>
+
+            <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 flex justify-between items-center text-left">
+              <div>
+                <p className="text-xs text-gray-500 font-medium">Previous Balance</p>
+                <p className="text-sm font-semibold text-gray-800 font-mono">
+                  ₹{(successData.remaining + successData.amount).toLocaleString("en-IN")}
+                </p>
+              </div>
+              <div className="text-right">
+                <p className="text-xs text-gray-500 font-medium">Remaining Outstanding</p>
+                <p className={`text-lg font-black font-mono ${successData.remaining > 0 ? "text-amber-600" : "text-emerald-600"}`}>
+                  ₹{successData.remaining.toLocaleString("en-IN")}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex gap-2 pt-2">
+              <button
+                onClick={() => setShowReceipt(true)}
+                className="flex-1 py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 shadow-sm"
+              >
+                <Printer className="w-4 h-4" /> Print Receipt
+              </button>
+              <button
+                onClick={onClose}
+                className="flex-1 py-2.5 px-3 bg-gray-900 hover:bg-gray-800 text-white rounded-xl text-xs font-bold transition-colors"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        ) : (
+          /* Form View */
+          <div className="p-6 space-y-4">
+            {/* Customer Selection */}
+            <div>
+              <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                Select Customer / Khata Account *
+              </label>
+
+              {initialCustomer ? (
+                <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 flex justify-between items-center">
+                  <div>
+                    <p className="font-bold text-sm text-emerald-950">{initialCustomer.name}</p>
+                    <p className="text-xs text-emerald-700 font-medium">
+                      {initialCustomer.type || "Retail"} {initialCustomer.phone ? `• Ph: ${initialCustomer.phone}` : ""}
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-[10px] text-emerald-700 uppercase font-bold tracking-wider">Outstanding</p>
+                    <p className="text-base font-black text-emerald-900 font-mono">
+                      ₹{(initialCustomer.dueAmount || 0).toLocaleString("en-IN")}
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  <div className="relative">
+                    <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={searchCust}
+                      onChange={e => setSearchCust(e.target.value)}
+                      placeholder="Search customer by name or phone..."
+                      className="w-full pl-9 pr-3 py-2 text-xs border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                    />
+                  </div>
+                  <select
+                    value={selectedCustId}
+                    onChange={e => {
+                      setSelectedCustId(e.target.value);
+                      setShowOverpaymentWarning(false);
+                    }}
+                    className="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-lg font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-gray-50"
+                  >
+                    <option value="">-- Choose Customer --</option>
+                    {filteredCustomerList.map(c => (
+                      <option key={c.id} value={c.id}>
+                        {c.name} {c.phone ? `(${c.phone})` : ""} — Due: ₹{(c.dueAmount || 0).toLocaleString("en-IN")}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+            </div>
+
+            {/* Outstanding Summary Badge if selected */}
+            {selectedCustomer && !initialCustomer && (
+              <div className="bg-slate-900 text-white rounded-xl p-3 flex justify-between items-center text-xs">
+                <div>
+                  <p className="text-slate-400 font-medium">Selected Khata</p>
+                  <p className="font-bold text-white text-sm">{selectedCustomer.name}</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-slate-400 font-medium">Outstanding Balance</p>
+                  <p className="font-mono text-base font-black text-amber-400">
+                    ₹{(selectedCustomer.dueAmount || 0).toLocaleString("en-IN")}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {/* Active Business Date Notice */}
+            <div className="flex items-center justify-between text-xs bg-blue-50 border border-blue-200 rounded-lg px-3 py-2 text-blue-900">
+              <span className="font-medium text-blue-700">Active Business Date:</span>
+              <span className="font-bold font-mono text-blue-950 bg-white px-2 py-0.5 rounded border border-blue-200">
+                {businessDateDisplay}
+              </span>
+            </div>
+
+            {/* Amount Received Input */}
+            <div>
+              <label className="block text-xs font-bold text-gray-700 mb-1">
+                Amount Received (₹) *
+              </label>
+              <div className="relative">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-gray-500 text-sm">₹</span>
+                <input
+                  type="number"
+                  min="1"
+                  step="any"
+                  value={amount}
+                  onChange={e => {
+                    setAmount(e.target.value);
+                    setShowOverpaymentWarning(false);
+                  }}
+                  className="w-full pl-8 pr-3.5 py-2.5 text-base font-mono font-bold border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                  placeholder="0"
+                  autoFocus
+                />
+              </div>
+            </div>
+
+            {/* Overpayment Warning */}
+            {showOverpaymentWarning && (
+              <div className="bg-amber-50 border border-amber-300 rounded-xl p-3.5 text-xs text-amber-900 space-y-2">
+                <div className="flex items-start gap-2">
+                  <AlertTriangle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-bold">Payment exceeds outstanding balance</p>
+                    <p className="text-amber-800 mt-0.5">
+                      Outstanding: <strong>₹{outstanding.toLocaleString("en-IN")}</strong> | Entered: <strong>₹{numericAmount.toLocaleString("en-IN")}</strong>
+                    </p>
+                    <p className="font-semibold text-amber-900 mt-1">
+                      Payment exceeds by ₹{overpaymentExcess.toLocaleString("en-IN")}. Continue with this settlement?
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Payment Method */}
+            <div>
+              <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                Payment Method *
+              </label>
+              <div className="grid grid-cols-3 gap-2">
+                {["Cash", "UPI", "Card", "Bank Transfer", "Cheque", "Other"].map(m => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setPaymentMethod(m)}
+                    className={`py-2 px-2 text-xs font-bold rounded-lg border transition-all text-center ${
+                      paymentMethod === m
+                        ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
+                        : "bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100"
+                    }`}
+                  >
+                    {m}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Reference / Txn ID */}
+            <div>
+              <label className="block text-xs font-bold text-gray-700 mb-1">
+                Reference / Transaction ID <span className="text-gray-400 font-normal">(Optional)</span>
+              </label>
+              <input
+                type="text"
+                value={referenceId}
+                onChange={e => setReferenceId(e.target.value)}
+                placeholder="e.g. UPI Ref / Bank Txn No"
+                className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+              />
+            </div>
+
+            {/* Notes */}
+            <div>
+              <label className="block text-xs font-bold text-gray-700 mb-1">
+                Notes <span className="text-gray-400 font-normal">(Optional)</span>
+              </label>
+              <input
+                type="text"
+                value={notes}
+                onChange={e => setNotes(e.target.value)}
+                placeholder="e.g. Handed to Admin"
+                className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+              />
+            </div>
+
+            {/* Actions */}
+            <div className="flex gap-3 pt-3 border-t border-gray-100">
+              <button
+                type="button"
+                onClick={onClose}
+                disabled={submitting}
+                className="flex-1 py-2.5 rounded-xl border border-gray-300 text-xs font-bold text-gray-700 hover:bg-gray-50 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirm}
+                disabled={!selectedCustomer || numericAmount <= 0 || submitting}
+                className="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors disabled:opacity-50 shadow-sm flex items-center justify-center gap-2"
+              >
+                {submitting ? (
+                  <>
+                    <Loader className="w-4 h-4 animate-spin" /> Processing...
+                  </>
+                ) : showOverpaymentWarning ? (
+                  "Confirm & Proceed"
+                ) : (
+                  "Confirm Payment"
+                )}
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── Khata Bulk Load Modal ───────────────────────────────────────────────────
+function KhataBulkLoadModal({
+  existingCustomers,
+  businessDate,
+  onClose,
+  onRefresh,
+}: {
+  existingCustomers: Customer[];
+  businessDate: string;
+  onClose: () => void;
+  onRefresh: () => Promise<void>;
+}) {
+  const [file, setFile] = useState<File | null>(null);
+  const [csvText, setCsvText] = useState("");
+  const [duplicateAction, setDuplicateAction] = useState<"skip" | "update">("skip");
+  const [submitting, setSubmitting] = useState(false);
+  const [parsedRows, setParsedRows] = useState<any[]>([]);
+  const [result, setResult] = useState<any | null>(null);
+  const [errorMsg, setErrorMsg] = useState("");
+
+  const downloadTemplate = () => {
+    const headers = ["Customer Name", "Customer Type", "Phone", "Email", "Company", "Credit Limit", "Opening Balance", "Notes"];
+    const rows = [
+      ["ABC School", "School", "9876543210", "info@abcschool.com", "ABC Education", "20000", "5000", "Monthly Khata"],
+      ["XYZ Office", "Office", "9876543211", "admin@xyz.com", "XYZ Pvt Ltd", "15000", "2500", "Regular Customer"],
+      ["Kumar", "Retail", "9876543212", "", "", "5000", "1000", "Individual Khata"],
+    ];
+    const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map(e => e.map(cell => `"${cell}"`).join(","))].join("\n");
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", "khata_customers_template.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const parseCSVContent = (text: string) => {
+    const lines = text.split(/\r\n|\n/).filter(line => line.trim());
+    if (lines.length <= 1) {
+      setErrorMsg("File is empty or contains no data rows.");
+      return [];
+    }
+
+    const headers = lines[0].split(",").map(h => h.replace(/^["']|["']$/g, "").trim());
+    const rows = [];
+
+    for (let i = 1; i < lines.length; i++) {
+      const values = lines[i].match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || lines[i].split(",");
+      const cleaned = values.map(v => v.replace(/^["']|["']$/g, "").trim());
+      if (cleaned.length === 0 || cleaned.every(c => !c)) continue;
+
+      const obj: any = {};
+      headers.forEach((h, idx) => {
+        obj[h] = cleaned[idx] || "";
+      });
+
+      const name = obj["Customer Name"] || obj["name"] || cleaned[0] || "";
+      const type = obj["Customer Type"] || obj["type"] || cleaned[1] || "Retail";
+      const phone = obj["Phone"] || obj["phone"] || cleaned[2] || "";
+      const email = obj["Email"] || obj["email"] || cleaned[3] || "";
+      const company = obj["Company"] || obj["company"] || cleaned[4] || "";
+      const creditLimit = Number(obj["Credit Limit"] || obj["creditLimit"] || cleaned[5]) || 0;
+      const openingBalance = Number(obj["Opening Balance"] || obj["openingBalance"] || cleaned[6]) || 0;
+      const notes = obj["Notes"] || obj["notes"] || cleaned[7] || "";
+
+      const isDuplicate = existingCustomers.some(c =>
+        (phone && c.phone === phone) ||
+        (c.name.toLowerCase() === name.toLowerCase())
+      );
+      const isValid = Boolean(name.trim());
+
+      rows.push({
+        rowNum: i,
+        name,
+        type,
+        phone,
+        email,
+        company,
+        creditLimit,
+        openingBalance,
+        notes,
+        isValid,
+        isDuplicate,
+        status: !isValid ? "Invalid Name" : isDuplicate ? "Possible Duplicate" : "Valid",
+      });
+    }
+
+    return rows;
+  };
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const uploaded = e.target.files?.[0];
+    if (!uploaded) return;
+    setFile(uploaded);
+    setErrorMsg("");
+
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+      const content = evt.target?.result as string;
+      setCsvText(content);
+      const rows = parseCSVContent(content);
+      setParsedRows(rows);
+    };
+    reader.readAsText(uploaded);
+  };
+
+  const handleConfirmLoad = async () => {
+    const validRows = parsedRows.filter(r => r.isValid);
+    if (validRows.length === 0) {
+      setErrorMsg("No valid customer records to import.");
+      return;
+    }
+
+    setSubmitting(true);
+    setErrorMsg("");
+
+    try {
+      const response = await fetch("/api/customers/bulk", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customers: validRows,
+          duplicateAction,
+          businessDate,
+        }),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setResult(data);
+        await onRefresh();
+      } else {
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err.error || "Failed to load customers.");
+      }
+    } catch (err: any) {
+      setErrorMsg(err.message || "Failed to complete bulk load.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[65] p-4 overflow-y-auto">
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden border border-gray-200 flex flex-col max-h-[90vh]">
+        {/* Header */}
+        <div className="bg-gradient-to-r from-blue-900 to-indigo-900 text-white p-5 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-blue-500/30 flex items-center justify-center border border-blue-400/40">
+              <Upload className="w-5 h-5 text-blue-200" />
+            </div>
+            <div>
+              <h2 className="font-bold text-base leading-snug">Load Khata Customers (Bulk Import)</h2>
+              <p className="text-xs text-blue-200 font-medium">Add multiple Khata accounts in a single batch operation</p>
+            </div>
+          </div>
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-white/10 text-blue-200 hover:text-white transition-colors">
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Content Body */}
+        <div className="p-6 overflow-y-auto space-y-5 flex-1">
+          {result ? (
+            /* Result View */
+            <div className="text-center space-y-5">
+              <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-inner">
+                <CheckCircle className="w-8 h-8" />
+              </div>
+
+              <div>
+                <h3 className="text-xl font-bold text-gray-900">Khata Customers Loaded Successfully</h3>
+                <p className="text-xs text-gray-500 mt-1">Processed {result.totalRecords} records against Khata database</p>
+              </div>
+
+              <div className="grid grid-cols-4 gap-3">
+                <div className="bg-gray-50 border border-gray-200 rounded-xl p-3">
+                  <p className="text-[10px] text-gray-500 font-bold uppercase">Total</p>
+                  <p className="text-lg font-black text-gray-900">{result.totalRecords}</p>
+                </div>
+                <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+                  <p className="text-[10px] text-emerald-700 font-bold uppercase">Added</p>
+                  <p className="text-lg font-black text-emerald-700">{result.addedCount}</p>
+                </div>
+                <div className="bg-blue-50 border border-blue-200 rounded-xl p-3">
+                  <p className="text-[10px] text-blue-700 font-bold uppercase">Updated</p>
+                  <p className="text-lg font-black text-blue-700">{result.updatedCount}</p>
+                </div>
+                <div className="bg-amber-50 border border-amber-200 rounded-xl p-3">
+                  <p className="text-[10px] text-amber-700 font-bold uppercase">Skipped</p>
+                  <p className="text-lg font-black text-amber-700">{result.skippedCount}</p>
+                </div>
+              </div>
+
+              {result.errors && result.errors.length > 0 && (
+                <div className="border border-red-200 rounded-xl overflow-hidden text-left text-xs">
+                  <div className="bg-red-50 p-2.5 font-bold text-red-900 border-b border-red-200">
+                    Import Errors / Ignored Rows ({result.errors.length})
+                  </div>
+                  <div className="max-h-32 overflow-y-auto divide-y divide-red-100">
+                    {result.errors.map((e: any, idx: number) => (
+                      <div key={idx} className="p-2 flex justify-between">
+                        <span>Row {e.row}: <strong>{e.customer}</strong></span>
+                        <span className="text-red-600 font-semibold">{e.error}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="flex gap-3 pt-3">
+                <button onClick={onClose} className="flex-1 py-2.5 bg-gray-900 hover:bg-gray-800 text-white rounded-xl text-xs font-bold transition-colors">
+                  Done
+                </button>
+              </div>
+            </div>
+          ) : (
+            /* Upload / Form View */
+            <div className="space-y-4">
+              {/* Download Template Banner */}
+              <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 flex items-center justify-between">
+                <div>
+                  <p className="font-bold text-xs text-blue-950">Download Standard Excel / CSV Template</p>
+                  <p className="text-[11px] text-blue-700 mt-0.5">Includes columns: Customer Name, Type, Phone, Email, Company, Credit Limit, Opening Balance, Notes</p>
+                </div>
+                <button
+                  onClick={downloadTemplate}
+                  className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 shadow-sm"
+                >
+                  <Download className="w-3.5 h-3.5" /> Download Template
+                </button>
+              </div>
+
+              {/* Upload Input */}
+              <div>
+                <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                  Select Excel (.xlsx) / CSV File *
+                </label>
+                <input
+                  type="file"
+                  accept=".csv,.xlsx,.xls,.txt"
+                  onChange={handleFileUpload}
+                  className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg file:mr-3 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                />
+              </div>
+
+              {/* Duplicate Strategy */}
+              {parsedRows.length > 0 && (
+                <div className="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs">
+                  <div>
+                    <span className="font-bold text-amber-950">Duplicate Customer Action:</span>
+                    <p className="text-[11px] text-amber-800">When customer phone or name already exists in Khata</p>
+                  </div>
+                  <select
+                    value={duplicateAction}
+                    onChange={e => setDuplicateAction(e.target.value as any)}
+                    className="px-3 py-1.5 rounded-lg border border-amber-300 bg-white font-bold text-xs text-amber-950 focus:ring-2 focus:ring-amber-500 focus:outline-none"
+                  >
+                    <option value="skip">Skip Duplicates (Recommended)</option>
+                    <option value="update">Update Existing Khata</option>
+                  </select>
+                </div>
+              )}
+
+              {/* Preview Table */}
+              {parsedRows.length > 0 && (
+                <div className="border border-gray-200 rounded-xl overflow-hidden text-xs max-h-60 overflow-y-auto">
+                  <table className="w-full text-left">
+                    <thead className="bg-gray-100 sticky top-0 border-b border-gray-200 font-bold text-gray-700">
+                      <tr>
+                        <th className="p-2.5">#</th>
+                        <th className="p-2.5">Customer Name</th>
+                        <th className="p-2.5">Type</th>
+                        <th className="p-2.5">Phone</th>
+                        <th className="p-2.5 text-right">Opening Bal</th>
+                        <th className="p-2.5 text-center">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100">
+                      {parsedRows.map((r, idx) => (
+                        <tr key={idx} className="hover:bg-gray-50">
+                          <td className="p-2.5 font-mono text-gray-500">{r.rowNum}</td>
+                          <td className="p-2.5 font-bold text-gray-900">{r.name}</td>
+                          <td className="p-2.5"><span className="bg-gray-100 px-1.5 py-0.5 rounded text-[10px]">{r.type}</span></td>
+                          <td className="p-2.5 font-mono text-gray-600">{r.phone || "—"}</td>
+                          <td className="p-2.5 text-right font-mono font-bold text-gray-900">₹{r.openingBalance.toLocaleString("en-IN")}</td>
+                          <td className="p-2.5 text-center">
+                            {!r.isValid ? (
+                              <span className="px-2 py-0.5 bg-red-100 text-red-800 rounded-full font-bold text-[10px]">Invalid</span>
+                            ) : r.isDuplicate ? (
+                              <span className="px-2 py-0.5 bg-amber-100 text-amber-800 rounded-full font-bold text-[10px]">Duplicate</span>
+                            ) : (
+                              <span className="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-full font-bold text-[10px]">✓ Valid</span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              {/* Error Banner */}
+              {errorMsg && (
+                <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-600 font-semibold flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 text-red-500 flex-shrink-0" />
+                  <span>{errorMsg}</span>
+                </div>
+              )}
+
+              {/* Action Buttons */}
+              <div className="flex gap-3 pt-3 border-t border-gray-100">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  disabled={submitting}
+                  className="flex-1 py-2.5 rounded-xl border border-gray-300 text-xs font-bold text-gray-700 hover:bg-gray-50 transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleConfirmLoad}
+                  disabled={parsedRows.length === 0 || submitting}
+                  className="flex-1 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition-colors disabled:opacity-50 shadow-sm flex items-center justify-center gap-2"
+                >
+                  {submitting ? (
+                    <>
+                      <Loader className="w-4 h-4 animate-spin" /> Loading Khata Customers...
+                    </>
+                  ) : (
+                    `Confirm Load (${parsedRows.filter(r => r.isValid).length} Rows)`
+                  )}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ─── Customers ────────────────────────────────────────────────────────────────
-function CustomersScreen({ customers, onAddCustomer, onRecordPayment, refreshDataset }: { customers: Customer[]; onAddCustomer: (customer: Omit<Customer, "id" | "total" | "visits" | "lastVisit">) => void; onRecordPayment: (id: number, amount: number, note?: string) => Promise<void>; refreshDataset: () => Promise<void>; }) {
+function CustomersScreen({
+  customers,
+  onAddCustomer,
+  onRecordPayment,
+  refreshDataset,
+  businessDate = new Date().toISOString().slice(0, 10),
+  settings,
+}: {
+  customers: Customer[];
+  onAddCustomer: (customer: Omit<Customer, "id" | "total" | "visits" | "lastVisit">) => void;
+  onRecordPayment: (id: number, paymentData: any) => Promise<any>;
+  refreshDataset: () => Promise<void>;
+  businessDate?: string;
+  settings?: any;
+}) {
+  const [activeTab, setActiveTab] = useState<"accounts" | "history">("accounts");
   const [search, setSearch] = useState("");
   const [showAdd, setShowAdd] = useState(false);
-  const [showPaymentModal, setShowPaymentModal] = useState(false);
-  const [paymentAmount, setPaymentAmount] = useState("");
-  const [paymentNote, setPaymentNote] = useState("");
+  const [showBulkLoad, setShowBulkLoad] = useState(false);
   const [selectedKhata, setSelectedKhata] = useState<Customer | null>(null);
+
+  // Statement Date Range Filter state inside Customer Ledger modal
+  const defaultDateFrom = useMemo(() => {
+    try {
+      const d = new Date(businessDate + "T00:00:00");
+      d.setDate(1); // 1st of active business month
+      return d.toISOString().slice(0, 10);
+    } catch {
+      return businessDate;
+    }
+  }, [businessDate]);
+
+  const [statementDateFrom, setStatementDateFrom] = useState(defaultDateFrom);
+  const [statementDateTo, setStatementDateTo] = useState(businessDate);
+  const [appliedDateFrom, setAppliedDateFrom] = useState(defaultDateFrom);
+  const [appliedDateTo, setAppliedDateTo] = useState(businessDate);
+  const [statementDateError, setStatementDateError] = useState("");
+
+  // Dedicated Payment Received Modal state
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [paymentTargetCustomer, setPaymentTargetCustomer] = useState<Customer | null>(null);
+
+  // Print Receipt Modal state
+  const [activeReceipt, setActiveReceipt] = useState<any | null>(null);
+
+  // Payment Received History Tab Filters
+  const [historySearch, setHistorySearch] = useState("");
+  const [historyMethod, setHistoryMethod] = useState("All");
+  const [historyCustomerId, setHistoryCustomerId] = useState("");
+  const [showAllDates, setShowAllDates] = useState(false);
+  const [selectedHistoryDate, setSelectedHistoryDate] = useState(businessDate);
+
+  const selectedDateLabel = useMemo(() => {
+    try {
+      return new Date(selectedHistoryDate + "T00:00:00").toLocaleDateString("en-GB", {
+        day: "2-digit", month: "short", year: "numeric"
+      });
+    } catch {
+      return selectedHistoryDate;
+    }
+  }, [selectedHistoryDate]);
 
   const [editId, setEditId] = useState<number | null>(null);
   const [name, setName] = useState("");
@@ -3555,6 +4684,7 @@ function CustomersScreen({ customers, onAddCustomer, onRecordPayment, refreshDat
   const [company, setCompany] = useState("");
   const [gstin, setGstin] = useState("");
   const [creditLimit, setCreditLimit] = useState("");
+  const [photo, setPhoto] = useState("");
 
   const [showMerge, setShowMerge] = useState(false);
   const [mergeSource, setMergeSource] = useState("");
@@ -3569,7 +4699,8 @@ function CustomersScreen({ customers, onAddCustomer, onRecordPayment, refreshDat
       type,
       company: company.trim() || undefined,
       gstin: gstin.trim() || undefined,
-      creditLimit: Number(creditLimit) || 0
+      creditLimit: Number(creditLimit) || 0,
+      photo: photo.trim() || undefined,
     };
     if (editId) {
       await fetch(`/api/customers/${editId}`, {
@@ -3583,7 +4714,7 @@ function CustomersScreen({ customers, onAddCustomer, onRecordPayment, refreshDat
     }
     setShowAdd(false);
     setEditId(null);
-    setName(""); setPhone(""); setEmail(""); setType("Retail"); setCompany(""); setGstin(""); setCreditLimit("");
+    setName(""); setPhone(""); setEmail(""); setType("Retail"); setCompany(""); setGstin(""); setCreditLimit(""); setPhoto("");
   };
 
   const handleMerge = async () => {
@@ -3610,7 +4741,13 @@ function CustomersScreen({ customers, onAddCustomer, onRecordPayment, refreshDat
     setEditId(c.id);
     setName(c.name); setPhone(c.phone); setEmail(c.email || ""); setType(c.type || "Retail");
     setCompany(c.company || ""); setGstin(c.gstin || ""); setCreditLimit(String(c.creditLimit || ""));
+    setPhoto(c.photo || "");
     setShowAdd(true);
+  };
+
+  const openPaymentForCustomer = (c?: Customer) => {
+    setPaymentTargetCustomer(c || null);
+    setShowPaymentModal(true);
   };
 
   const filtered = customers.filter(c =>
@@ -3620,98 +4757,491 @@ function CustomersScreen({ customers, onAddCustomer, onRecordPayment, refreshDat
   const totalRevenue = customers.reduce((sum, c) => sum + (c.total || 0), 0);
   const totalVisits = customers.reduce((sum, c) => sum + (c.visits || 0), 0);
   const avgOrderValue = totalVisits > 0 ? Math.round(totalRevenue / totalVisits) : 0;
+  const totalOutstanding = customers.reduce((sum, c) => sum + (c.dueAmount || 0), 0);
+
+  // Derive all payment received records across all Khata customers
+  const allPaymentRecords = useMemo(() => {
+    const list: any[] = [];
+    customers.forEach(c => {
+      (c.khata || []).forEach(k => {
+        if (k.type === "payment") {
+          list.push({
+            ...k,
+            customerId: c.id,
+            customerName: c.name,
+            customerPhone: c.phone,
+            customerType: c.type,
+            customerCompany: c.company,
+          });
+        }
+      });
+    });
+    list.sort((a, b) => new Date(b.createdAt || b.date).getTime() - new Date(a.createdAt || a.date).getTime());
+    return list;
+  }, [customers]);
+
+  const filteredPaymentHistory = useMemo(() => {
+    return allPaymentRecords.filter(p => {
+      // Date Filter (default follows Dashboard Business Date unless showAllDates is toggled)
+      if (!showAllDates) {
+        const pDate = p.businessDate || (p.createdAt ? p.createdAt.slice(0, 10) : "");
+        if (pDate && pDate !== selectedHistoryDate) {
+          return false;
+        }
+      }
+      if (historyMethod !== "All" && (p.paymentMethod || "Cash").toLowerCase() !== historyMethod.toLowerCase()) {
+        return false;
+      }
+      if (historyCustomerId && String(p.customerId) !== String(historyCustomerId)) {
+        return false;
+      }
+      if (historySearch.trim()) {
+        const q = historySearch.trim().toLowerCase();
+        const match =
+          p.customerName.toLowerCase().includes(q) ||
+          p.customerPhone.includes(q) ||
+          (p.receiptNumber && p.receiptNumber.toLowerCase().includes(q)) ||
+          (p.id && p.id.toLowerCase().includes(q)) ||
+          (p.referenceId && p.referenceId.toLowerCase().includes(q)) ||
+          (p.note && p.note.toLowerCase().includes(q));
+        if (!match) return false;
+      }
+      return true;
+    });
+  }, [allPaymentRecords, historySearch, historyMethod, historyCustomerId, showAllDates, selectedHistoryDate]);
+
+  const totalPaymentsCollected = useMemo(() => {
+    return filteredPaymentHistory.reduce((sum, p) => sum + (p.amount || 0), 0);
+  }, [filteredPaymentHistory]);
 
   return (
     <div className="flex-1 overflow-y-auto p-6 space-y-6">
-      <div className="grid grid-cols-3 gap-4">
-        {[
-          { label: "Total Khata Accounts", value: customers.length, color: "bg-blue-50 text-blue-600", icon: Users },
-          { label: "Revenue (Khata)", value: `₹${totalRevenue.toLocaleString("en-IN")}`, color: "bg-green-50 text-green-600", icon: TrendingUp },
-          { label: "Avg. Order Value", value: `₹${avgOrderValue.toLocaleString("en-IN")}`, color: "bg-purple-50 text-purple-600", icon: ShoppingCart },
-        ].map(({ label, value, color, icon: Icon }) => (
-          <div key={label} className="bg-card rounded-xl border border-border p-4 flex items-center gap-4 shadow-sm">
-            <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${color}`}><Icon className="w-5 h-5" /></div>
-            <div>
-              <p className="text-xl font-bold text-foreground" style={{ fontFamily: "JetBrains Mono, monospace" }}>{value}</p>
-              <p className="text-xs text-muted-foreground">{label}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
-        <div className="p-4 border-b border-border flex items-center gap-3">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <input value={search} onChange={e => setSearch(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 rounded-lg border border-border bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white"
-              placeholder="Search by name or phone..." />
-          </div>
-          <button onClick={async () => {
-            if (window.confirm("Are you sure you want to completely DELETE ALL CUSTOMERS? This action cannot be undone!")) {
-              await fetch("/api/customers/all", { method: "DELETE" });
-              window.location.reload();
-            }
-          }} className="flex items-center gap-2 px-3 py-2 bg-red-50 text-red-600 rounded-lg text-sm font-medium hover:bg-red-100 transition-colors">
-            <Trash2 className="w-4 h-4" /> Reset Data
+      {/* Top Tab Bar & Quick CTA */}
+      <div className="flex items-center justify-between border-b border-border pb-3">
+        <div className="flex items-center gap-2 bg-gray-100 dark:bg-gray-800 p-1.5 rounded-xl">
+          <button
+            onClick={() => setActiveTab("accounts")}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all ${
+              activeTab === "accounts"
+                ? "bg-white dark:bg-gray-900 text-gray-900 dark:text-white shadow-sm"
+                : "text-gray-600 dark:text-gray-400 hover:text-gray-900"
+            }`}
+          >
+            <Users className="w-4 h-4 text-blue-600" />
+            Khata Accounts ({customers.length})
           </button>
-          <button onClick={() => setShowMerge(true)} className="flex items-center gap-2 px-3 py-2 bg-purple-50 text-purple-600 rounded-lg text-sm font-medium hover:bg-purple-100 transition-colors">
-            <RefreshCw className="w-4 h-4" /> Merge Khata
-          </button>
-          <button onClick={() => setShowAdd(true)} className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors">
-            <Plus className="w-4 h-4" /> Add Khata
+          <button
+            onClick={() => setActiveTab("history")}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all ${
+              activeTab === "history"
+                ? "bg-white dark:bg-gray-900 text-emerald-700 dark:text-emerald-400 shadow-sm"
+                : "text-gray-600 dark:text-gray-400 hover:text-gray-900"
+            }`}
+          >
+            <History className="w-4 h-4 text-emerald-600" />
+            Payment Received History ({allPaymentRecords.length})
           </button>
         </div>
-        <table className="w-full text-sm">
-          <thead className="bg-gray-50 border-b border-border">
-            <tr>
-              {["Khata Name", "Khata", "Phone", "Total Spent", "Due Amount", "Visits", "Action"].map(h => (
-                <th key={h} className="text-left text-xs font-semibold text-muted-foreground px-4 py-3">{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {filtered.map(c => (
-              <tr key={c.id} className="hover:bg-gray-50/50 transition-colors">
-                <td className="px-4 py-3">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-bold text-xs flex-shrink-0">
-                      {c.name.charAt(0)}
-                    </div>
-                    <div>
-                      <p className="font-medium text-foreground">{c.name}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {c.email || ""}
-                        {c.email && c.company ? " • " : ""}
-                        {c.company || ""}
-                      </p>
-                    </div>
-                  </div>
-                </td>
-                <td className="px-4 py-3"><span className="text-xs font-semibold bg-gray-100 px-2 py-1 rounded">{c.type || "Retail"}</span></td>
-                <td className="px-4 py-3 text-muted-foreground" style={{ fontFamily: "JetBrains Mono, monospace" }}>{c.phone}</td>
-                <td className="px-4 py-3 font-semibold text-foreground" style={{ fontFamily: "JetBrains Mono, monospace" }}>{fmt(c.total)}</td>
-                <td className="px-4 py-3 font-bold text-red-600" style={{ fontFamily: "JetBrains Mono, monospace" }}>{(c.dueAmount || 0) > 0 ? `₹${(c.dueAmount || 0).toLocaleString("en-IN")}` : "-"}</td>
-                <td className="px-4 py-3 text-muted-foreground">{c.visits} visits</td>
-                <td className="px-4 py-3 text-right">
-                  <div className="flex items-center justify-end gap-1.5">
-                    <button onClick={() => setSelectedKhata(c)} className="px-3 py-1.5 bg-blue-50 text-blue-700 font-bold text-xs rounded hover:bg-blue-100 transition-colors">
-                      Khata Ledger
-                    </button>
-                    <button onClick={() => openEdit(c)} className="w-7 h-7 flex items-center justify-center rounded bg-gray-100 hover:bg-gray-200 text-gray-700 transition-colors">
-                      <Edit2 className="w-3.5 h-3.5" />
-                    </button>
-                    <button onClick={() => deleteKhata(c.id)} className="w-7 h-7 flex items-center justify-center rounded bg-red-50 hover:bg-red-100 text-red-600 transition-colors">
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => {
+              if (customers.length > 0) {
+                setSelectedKhata(customers[0]);
+              } else {
+                alert("No Khata customers available.");
+              }
+            }}
+            className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all shadow-md active:scale-95"
+            title="Open Khata Customer Statement"
+          >
+            <FileText className="w-4 h-4" /> Khata Statement
+          </button>
+          <button
+            onClick={() => openPaymentForCustomer()}
+            className="flex items-center gap-2 px-4.5 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white rounded-xl text-xs font-bold transition-all shadow-md active:scale-95"
+          >
+            <CreditCard className="w-4 h-4" /> + Payment Received
+          </button>
+        </div>
       </div>
 
+      {activeTab === "accounts" ? (
+        <>
+          {/* Top Cards for Accounts */}
+          <div className="grid grid-cols-4 gap-4">
+            {[
+              { label: "Total Khata Accounts", value: customers.length, color: "bg-blue-50 text-blue-600", icon: Users },
+              { label: "Total Outstanding Due", value: `₹${totalOutstanding.toLocaleString("en-IN")}`, color: "bg-red-50 text-red-600", icon: AlertTriangle },
+              { label: "Revenue (Khata)", value: `₹${totalRevenue.toLocaleString("en-IN")}`, color: "bg-green-50 text-green-600", icon: TrendingUp },
+              { label: "Avg. Order Value", value: `₹${avgOrderValue.toLocaleString("en-IN")}`, color: "bg-purple-50 text-purple-600", icon: ShoppingCart },
+            ].map(({ label, value, color, icon: Icon }) => (
+              <div key={label} className="bg-card rounded-xl border border-border p-4 flex items-center gap-4 shadow-sm">
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${color}`}><Icon className="w-5 h-5" /></div>
+                <div>
+                  <p className="text-xl font-bold text-foreground" style={{ fontFamily: "JetBrains Mono, monospace" }}>{value}</p>
+                  <p className="text-xs text-muted-foreground">{label}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Main Accounts Table Container */}
+          <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
+            <div className="p-4 border-b border-border flex items-center gap-3">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <input value={search} onChange={e => setSearch(e.target.value)}
+                  className="w-full pl-9 pr-3 py-2 rounded-lg border border-border bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white"
+                  placeholder="Search by name or phone..." />
+              </div>
+
+              <button onClick={async () => {
+                if (window.confirm("Are you sure you want to completely DELETE ALL CUSTOMERS? This action cannot be undone!")) {
+                  await fetch("/api/customers/all", { method: "DELETE" });
+                  window.location.reload();
+                }
+              }} className="flex items-center gap-2 px-3 py-2 bg-red-50 text-red-600 rounded-lg text-sm font-medium hover:bg-red-100 transition-colors">
+                <Trash2 className="w-4 h-4" /> Reset Data
+              </button>
+              <button onClick={() => setShowMerge(true)} className="flex items-center gap-2 px-3 py-2 bg-purple-50 text-purple-600 rounded-lg text-sm font-medium hover:bg-purple-100 transition-colors">
+                <RefreshCw className="w-4 h-4" /> Merge Khata
+              </button>
+              <button onClick={() => setShowBulkLoad(true)} className="flex items-center gap-2 px-3 py-2 bg-teal-50 border border-teal-200 text-teal-700 font-bold rounded-lg text-sm hover:bg-teal-100 transition-colors">
+                <Upload className="w-4 h-4" /> Load Khata Customers
+              </button>
+              <button onClick={() => setShowAdd(true)} className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors">
+                <Plus className="w-4 h-4" /> Add Khata
+              </button>
+            </div>
+
+            <table className="w-full text-sm">
+              <thead className="bg-gray-50 border-b border-border">
+                <tr>
+                  {["Khata Name", "Type", "Phone", "Total Spent", "Outstanding Balance", "Visits", "Action"].map(h => (
+                    <th key={h} className="text-left text-xs font-semibold text-muted-foreground px-4 py-3">{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {filtered.map(c => (
+                  <tr key={c.id} className="hover:bg-gray-50/50 transition-colors">
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-2.5">
+                        {c.photo ? (
+                          <img src={c.photo} alt={c.name} className="w-8 h-8 rounded-full object-cover flex-shrink-0 border border-gray-200" />
+                        ) : (
+                          <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-bold text-xs flex-shrink-0">
+                            {c.name.charAt(0).toUpperCase()}
+                          </div>
+                        )}
+                        <div>
+                          <p className="font-medium text-foreground">{c.name}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {c.email || ""}
+                            {c.email && c.company ? " • " : ""}
+                            {c.company || ""}
+                          </p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3"><span className="text-xs font-semibold bg-gray-100 px-2 py-1 rounded">{c.type || "Retail"}</span></td>
+                    <td className="px-4 py-3 text-muted-foreground" style={{ fontFamily: "JetBrains Mono, monospace" }}>{c.phone}</td>
+                    <td className="px-4 py-3 font-semibold text-foreground" style={{ fontFamily: "JetBrains Mono, monospace" }}>{fmt(c.total)}</td>
+                    <td className="px-4 py-3 font-bold" style={{ fontFamily: "JetBrains Mono, monospace" }}>
+                      {(c.dueAmount || 0) > 0 ? (
+                        <span className="text-red-600 bg-red-50 px-2 py-0.5 rounded border border-red-200">
+                          ₹{(c.dueAmount || 0).toLocaleString("en-IN")}
+                        </span>
+                      ) : (
+                        <span className="text-emerald-600 font-normal">Paid (₹0)</span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-muted-foreground">{c.visits} visits</td>
+                    <td className="px-4 py-3 text-right">
+                      <div className="flex items-center justify-end gap-1.5">
+                        {/* Per-row "Receive Payment" Action Button */}
+                        <button
+                          onClick={() => openPaymentForCustomer(c)}
+                          className="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-600 hover:text-white text-emerald-700 font-bold text-xs rounded transition-colors flex items-center gap-1 border border-emerald-200"
+                          title="Receive Khata payment from this customer"
+                        >
+                          <CreditCard className="w-3.5 h-3.5" /> Receive Payment
+                        </button>
+                        <button onClick={() => setSelectedKhata(c)} className="px-2.5 py-1.5 bg-blue-50 hover:bg-blue-600 hover:text-white text-blue-700 font-bold text-xs rounded transition-colors flex items-center gap-1 border border-blue-200" title="View Khata Customer Statement">
+                          <FileText className="w-3.5 h-3.5" /> Khata Statement
+                        </button>
+                        <button onClick={() => openEdit(c)} className="w-7 h-7 flex items-center justify-center rounded bg-gray-100 hover:bg-gray-200 text-gray-700 transition-colors">
+                          <Edit2 className="w-3.5 h-3.5" />
+                        </button>
+                        <button onClick={() => deleteKhata(c.id)} className="w-7 h-7 flex items-center justify-center rounded bg-red-50 hover:bg-red-100 text-red-600 transition-colors">
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      ) : (
+        /* Payment Received History Tab View */
+        <div className="space-y-6">
+          {/* History Cards */}
+          <div className="grid grid-cols-3 gap-4">
+            <div className="bg-card rounded-xl border border-border p-4 flex items-center gap-4 shadow-sm">
+              <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <Receipt className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="text-xl font-bold text-foreground" style={{ fontFamily: "JetBrains Mono, monospace" }}>
+                  {filteredPaymentHistory.length}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Payments ({showAllDates ? "All Dates" : selectedDateLabel})
+                </p>
+              </div>
+            </div>
+
+            <div className="bg-card rounded-xl border border-border p-4 flex items-center gap-4 shadow-sm">
+              <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center">
+                <TrendingUp className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="text-xl font-bold text-foreground" style={{ fontFamily: "JetBrains Mono, monospace" }}>
+                  ₹{totalPaymentsCollected.toLocaleString("en-IN")}
+                </p>
+                <p className="text-xs text-muted-foreground">Total Amount Received</p>
+              </div>
+            </div>
+
+            <div className="bg-card rounded-xl border border-border p-4 flex items-center gap-4 shadow-sm">
+              <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <CreditCard className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="text-xl font-bold text-foreground" style={{ fontFamily: "JetBrains Mono, monospace" }}>
+                  ₹{filteredPaymentHistory.length > 0 ? Math.round(totalPaymentsCollected / filteredPaymentHistory.length).toLocaleString("en-IN") : 0}
+                </p>
+                <p className="text-xs text-muted-foreground">Average Payment Amount</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Filters & History Table */}
+          <div id="printable-payment-history" className="bg-card rounded-xl border border-border shadow-sm overflow-hidden space-y-0 print:p-4 print:border-none print:shadow-none">
+            {/* Print-Only Header for Payment Received History */}
+            <div className="hidden print:block mb-4 border-b-2 border-gray-900 pb-3 text-black">
+              <div className="flex justify-between items-start">
+                <div>
+                  <h1 className="text-xl font-extrabold tracking-tight uppercase">{settings?.shopName || "SRI VISHNU PRIYA STORES"}</h1>
+                  <p className="text-xs">{settings?.address || "Main Road, Shop #12"}</p>
+                </div>
+                <div className="text-right">
+                  <h2 className="text-base font-black uppercase text-gray-900">KHATA PAYMENT RECEIVED HISTORY</h2>
+                  <p className="text-xs font-bold font-mono">Period / Date: {showAllDates ? "All Historic Dates" : selectedDateLabel}</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Filter Bar (Hidden when printing) */}
+            <div className="p-4 border-b border-border flex items-center gap-3 flex-wrap bg-gray-50/50 print:hidden">
+              {/* Business Date Mode Toggle & Date Picker */}
+              <div className="flex items-center gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-border">
+                <button
+                  onClick={() => setShowAllDates(v => !v)}
+                  className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold transition-all ${
+                    showAllDates
+                      ? "bg-gray-800 text-white shadow-sm"
+                      : "bg-emerald-600 text-white shadow-sm"
+                  }`}
+                >
+                  <History className="w-3.5 h-3.5" />
+                  {showAllDates ? "Showing All Dates" : `Date: ${selectedDateLabel}`}
+                </button>
+                {!showAllDates && (
+                  <input
+                    type="date"
+                    value={selectedHistoryDate}
+                    onChange={e => setSelectedHistoryDate(e.target.value)}
+                    className="px-2 py-0.5 rounded text-xs font-mono font-bold border border-gray-300 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                  />
+                )}
+                {selectedHistoryDate !== businessDate && !showAllDates && (
+                  <button
+                    onClick={() => setSelectedHistoryDate(businessDate)}
+                    className="text-[11px] font-bold text-blue-600 hover:underline"
+                    title="Reset to Active Dashboard Business Date"
+                  >
+                    Today
+                  </button>
+                )}
+              </div>
+
+              {/* Search */}
+              <div className="relative flex-1 min-w-[200px]">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <input
+                  value={historySearch}
+                  onChange={e => setHistorySearch(e.target.value)}
+                  className="w-full pl-9 pr-3 py-2 rounded-lg border border-border bg-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  placeholder="Search Customer, Mobile, PR-XXXX, Ref ID..."
+                />
+              </div>
+
+              {/* Payment Method Filter */}
+              <div className="flex items-center gap-1.5">
+                <span className="text-xs font-semibold text-gray-500">Method:</span>
+                <select
+                  value={historyMethod}
+                  onChange={e => setHistoryMethod(e.target.value)}
+                  className="px-3 py-2 rounded-lg border border-border bg-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                >
+                  <option value="All">All Methods</option>
+                  <option value="Cash">Cash</option>
+                  <option value="UPI">UPI</option>
+                  <option value="Card">Card</option>
+                  <option value="Bank Transfer">Bank Transfer</option>
+                  <option value="Cheque">Cheque</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              {/* Customer Filter */}
+              <div className="flex items-center gap-1.5">
+                <span className="text-xs font-semibold text-gray-500">Customer:</span>
+                <select
+                  value={historyCustomerId}
+                  onChange={e => setHistoryCustomerId(e.target.value)}
+                  className="px-3 py-2 rounded-lg border border-border bg-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                >
+                  <option value="">All Khata Customers</option>
+                  {customers.map(c => (
+                    <option key={c.id} value={c.id}>
+                      {c.name} {c.phone ? `(${c.phone})` : ""}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <button
+                onClick={() => window.print()}
+                className="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 shadow-sm ml-auto"
+                title="Print Filtered Payment History List"
+              >
+                <Printer className="w-3.5 h-3.5" /> Print History
+              </button>
+
+              {(historySearch || historyMethod !== "All" || historyCustomerId || showAllDates) && (
+                <button
+                  onClick={() => {
+                    setHistorySearch("");
+                    setHistoryMethod("All");
+                    setHistoryCustomerId("");
+                    setShowAllDates(false);
+                    setSelectedHistoryDate(businessDate);
+                  }}
+                  className="text-xs text-red-600 hover:underline font-semibold"
+                >
+                  Reset Filters
+                </button>
+              )}
+            </div>
+
+            {/* Table */}
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="bg-gray-100 border-b border-border">
+                  <tr>
+                    <th className="text-left text-xs font-bold text-muted-foreground px-4 py-3">Receipt No</th>
+                    <th className="text-left text-xs font-bold text-muted-foreground px-4 py-3">Business Date</th>
+                    <th className="text-left text-xs font-bold text-muted-foreground px-4 py-3">Customer</th>
+                    <th className="text-right text-xs font-bold text-muted-foreground px-4 py-3">Amount Received</th>
+                    <th className="text-left text-xs font-bold text-muted-foreground px-4 py-3">Method</th>
+                    <th className="text-left text-xs font-bold text-muted-foreground px-4 py-3">Reference / Txn ID</th>
+                    <th className="text-left text-xs font-bold text-muted-foreground px-4 py-3">Notes</th>
+                    <th className="text-center text-xs font-bold text-muted-foreground px-4 py-3">Receipt</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {filteredPaymentHistory.length === 0 ? (
+                    <tr>
+                      <td colSpan={8} className="py-12 text-center text-gray-400 italic">
+                        {showAllDates
+                          ? "No payment received records found matching the filter criteria."
+                          : `No payment received records for ${selectedDateLabel}. (Click "Showing All Dates" to view all dates)`}
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredPaymentHistory.map((rec: any, idx: number) => (
+                      <tr key={rec.id || idx} className="hover:bg-gray-50/50 transition-colors">
+                        <td className="px-4 py-3 font-mono font-bold text-emerald-700 text-xs">
+                          {rec.receiptNumber || rec.id}
+                        </td>
+                        <td className="px-4 py-3 text-xs text-foreground font-semibold whitespace-nowrap">
+                          <div>{rec.date}</div>
+                          {rec.createdAt && (
+                            <div className="text-[10px] text-gray-400 font-normal font-mono">
+                              Recorded: {new Date(rec.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                            </div>
+                          )}
+                        </td>
+                        <td className="px-4 py-3">
+                          <p className="font-semibold text-foreground text-xs">{rec.customerName}</p>
+                          <p className="text-[11px] text-muted-foreground">
+                            {rec.customerType || "Retail"} {rec.customerPhone ? `• Ph: ${rec.customerPhone}` : ""}
+                          </p>
+                        </td>
+                        <td className="px-4 py-3 text-right font-mono font-bold text-emerald-600 text-sm">
+                          ₹{(rec.amount || 0).toLocaleString("en-IN")}
+                        </td>
+                        <td className="px-4 py-3">
+                          <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                            {rec.paymentMethod || "Cash"}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-xs font-mono text-gray-700">
+                          {rec.referenceId || "—"}
+                        </td>
+                        <td className="px-4 py-3 text-xs text-gray-600 max-w-[180px] truncate">
+                          {rec.note || "—"}
+                        </td>
+                        <td className="px-4 py-3 text-center">
+                          <button
+                            onClick={() => {
+                              setActiveReceipt({
+                                receiptNumber: rec.receiptNumber || rec.id,
+                                date: rec.date,
+                                customerName: rec.customerName,
+                                customerType: rec.customerType,
+                                customerPhone: rec.customerPhone,
+                                customerCompany: rec.customerCompany,
+                                previousBalance: rec.previousBalance || (rec.balance || 0) + rec.amount,
+                                amountReceived: rec.amount,
+                                remainingBalance: rec.balance || 0,
+                                paymentMethod: rec.paymentMethod || "Cash",
+                                referenceId: rec.referenceId,
+                                note: rec.note,
+                              });
+                            }}
+                            className="p-1.5 text-emerald-700 hover:bg-emerald-100 rounded-lg transition-colors inline-flex items-center gap-1 font-bold text-xs"
+                            title="Print Payment Receipt"
+                          >
+                            <Printer className="w-3.5 h-3.5" /> Print
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Add / Edit Customer Modal */}
       {showAdd && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg p-6">
@@ -3766,6 +5296,36 @@ function CustomersScreen({ customers, onAddCustomer, onRecordPayment, refreshDat
                   <label className="block text-xs font-semibold text-foreground mb-1.5">GSTIN Number</label>
                   <input value={gstin} onChange={e => setGstin(e.target.value)} className="w-full px-3.5 py-2.5 rounded-lg border border-border text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50 focus:bg-white font-mono transition-all" placeholder="Optional GST Number" />
                 </div>
+                <div className="col-span-2">
+                  <label className="block text-xs font-semibold text-foreground mb-1.5">Customer Photo</label>
+                  <div className="flex items-center gap-3">
+                    {photo ? (
+                      <img src={photo} alt="Customer Preview" className="w-12 h-12 rounded-full object-cover border border-gray-300 bg-gray-50 shadow-sm" />
+                    ) : (
+                      <div className="w-12 h-12 rounded-full border-2 border-dashed border-gray-300 flex items-center justify-center bg-gray-50 text-gray-400 font-bold text-lg">
+                        {name ? name.charAt(0).toUpperCase() : "?"}
+                      </div>
+                    )}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={e => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          const reader = new FileReader();
+                          reader.onload = ev => setPhoto(ev.target?.result as string);
+                          reader.readAsDataURL(file);
+                        }
+                      }}
+                      className="text-xs border border-border p-1 bg-white rounded-lg flex-1 cursor-pointer file:mr-2 file:py-1 file:px-2 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                    />
+                    {photo && (
+                      <button type="button" onClick={() => setPhoto("")} className="text-xs text-red-600 hover:underline font-semibold">
+                        Remove
+                      </button>
+                    )}
+                  </div>
+                </div>
               </div>
             </div>
             <div className="flex gap-3 mt-6">
@@ -3773,7 +5333,7 @@ function CustomersScreen({ customers, onAddCustomer, onRecordPayment, refreshDat
                 onClick={() => {
                   setShowAdd(false);
                   setName(""); setPhone(""); setEmail("");
-                  setType("Retail"); setCompany(""); setGstin(""); setCreditLimit("");
+                  setType("Retail"); setCompany(""); setGstin(""); setCreditLimit(""); setPhoto("");
                 }}
                 className="flex-1 py-2.5 rounded-lg border border-border text-sm font-medium text-foreground hover:bg-gray-50 transition-colors"
               >
@@ -3785,6 +5345,7 @@ function CustomersScreen({ customers, onAddCustomer, onRecordPayment, refreshDat
         </div>
       )}
 
+      {/* Merge Khata Modal */}
       {showMerge && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6">
@@ -3816,115 +5377,408 @@ function CustomersScreen({ customers, onAddCustomer, onRecordPayment, refreshDat
         </div>
       )}
 
-      {selectedKhata && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[85vh]">
-            <div className="p-5 border-b border-gray-200 flex items-center justify-between bg-gray-50">
-              <div>
-                <h2 className="font-bold text-lg text-gray-900">{selectedKhata.name} — Khata Ledger</h2>
-                <p className="text-xs text-gray-500 font-medium">
-                  {selectedKhata.phone} • {selectedKhata.type || "Retail"}
-                  {selectedKhata.company ? ` • Co: ${selectedKhata.company}` : ""}
-                  {selectedKhata.gstin ? ` • GSTIN: ${selectedKhata.gstin}` : ""}
-                </p>
-              </div>
-              <button onClick={() => setSelectedKhata(null)} className="p-2 rounded-lg hover:bg-gray-200 text-gray-500"><X className="w-5 h-5" /></button>
-            </div>
+      {/* Khata Ledger & Statement Modal */}
+      {selectedKhata && (() => {
+        // Parse dates and compute filtering
+        const filteredKhata = (selectedKhata.khata || []).filter((record: KhataRecord) => {
+          const recDate = record.businessDate || (record.createdAt ? record.createdAt.slice(0, 10) : "");
+          if (recDate && appliedDateFrom && recDate < appliedDateFrom) return false;
+          if (recDate && appliedDateTo && recDate > appliedDateTo) return false;
+          return true;
+        });
 
-            <div className="p-5 bg-blue-900 text-white flex justify-between items-center">
-              <div>
-                <p className="text-xs text-blue-200 font-bold uppercase tracking-wider mb-1">Total Due Amount</p>
-                <p className="text-3xl font-black" style={{ fontFamily: "JetBrains Mono, monospace" }}>₹{(selectedKhata.dueAmount || 0).toLocaleString("en-IN")}</p>
-              </div>
-              <div className="text-right">
-                <p className="text-xs text-blue-200 font-bold uppercase tracking-wider mb-1">Credit Limit</p>
-                <p className="text-xl font-bold" style={{ fontFamily: "JetBrains Mono, monospace" }}>₹{(selectedKhata.creditLimit || 0).toLocaleString("en-IN")}</p>
-              </div>
-            </div>
+        // Compute Opening Balance prior to appliedDateFrom
+        const priorRecords = (selectedKhata.khata || []).filter((record: KhataRecord) => {
+          const recDate = record.businessDate || (record.createdAt ? record.createdAt.slice(0, 10) : "");
+          return recDate && appliedDateFrom && recDate < appliedDateFrom;
+        });
+        const openingBalance = priorRecords.reduce((sum, r) => {
+          if (r.type === "credit") return sum + (r.amount || 0);
+          if (r.type === "payment") return sum - (r.amount || 0);
+          return sum;
+        }, 0);
 
-            <div className="flex-1 overflow-y-auto p-0">
-              <table className="w-full text-sm">
-                <thead className="bg-gray-100 sticky top-0 border-b border-gray-200">
-                  <tr>
-                    <th className="text-left text-xs font-bold text-gray-600 px-5 py-3">Date</th>
-                    <th className="text-left text-xs font-bold text-gray-600 px-5 py-3">Details</th>
-                    <th className="text-right text-xs font-bold text-gray-600 px-5 py-3">Given (Credit)</th>
-                    <th className="text-right text-xs font-bold text-gray-600 px-5 py-3">Got (Payment)</th>
-                    <th className="text-right text-xs font-bold text-gray-600 px-5 py-3">Balance</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {(!selectedKhata.khata || selectedKhata.khata.length === 0) ? (
-                    <tr><td colSpan={5} className="py-8 text-center text-gray-500 text-sm font-medium">No ledger records found for this customer.</td></tr>
+        const handleApplyDates = () => {
+          if (statementDateFrom > statementDateTo) {
+            setStatementDateError("Date From cannot be later than Date To.");
+            return;
+          }
+          setStatementDateError("");
+          setAppliedDateFrom(statementDateFrom);
+          setAppliedDateTo(statementDateTo);
+        };
+
+        const handleResetDates = () => {
+          setStatementDateError("");
+          setStatementDateFrom(defaultDateFrom);
+          setStatementDateTo(businessDate);
+          setAppliedDateFrom(defaultDateFrom);
+          setAppliedDateTo(businessDate);
+        };
+
+        const handleQuickPreset = (preset: "today" | "month" | "last_month" | "all") => {
+          setStatementDateError("");
+          if (preset === "today") {
+            setStatementDateFrom(businessDate);
+            setStatementDateTo(businessDate);
+            setAppliedDateFrom(businessDate);
+            setAppliedDateTo(businessDate);
+          } else if (preset === "month") {
+            const start = defaultDateFrom;
+            setStatementDateFrom(start);
+            setStatementDateTo(businessDate);
+            setAppliedDateFrom(start);
+            setAppliedDateTo(businessDate);
+          } else if (preset === "last_month") {
+            try {
+              const d = new Date(businessDate + "T00:00:00");
+              const firstDayLastMonth = new Date(d.getFullYear(), d.getMonth() - 1, 1).toISOString().slice(0, 10);
+              const lastDayLastMonth = new Date(d.getFullYear(), d.getMonth(), 0).toISOString().slice(0, 10);
+              setStatementDateFrom(firstDayLastMonth);
+              setStatementDateTo(lastDayLastMonth);
+              setAppliedDateFrom(firstDayLastMonth);
+              setAppliedDateTo(lastDayLastMonth);
+            } catch {
+              handleResetDates();
+            }
+          } else if (preset === "all") {
+            setStatementDateFrom("2020-01-01");
+            setStatementDateTo(businessDate);
+            setAppliedDateFrom("2020-01-01");
+            setAppliedDateTo(businessDate);
+          }
+        };
+
+        const fromLabel = new Date(appliedDateFrom + "T00:00:00").toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+        const toLabel = new Date(appliedDateTo + "T00:00:00").toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+
+        return (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+            <div id="printable-statement" className="bg-white rounded-xl shadow-2xl w-full max-w-4xl overflow-hidden flex flex-col max-h-[90vh]">
+              {/* Print-Only Header */}
+              <div className="hidden print:block mb-4 border-b-2 border-gray-900 pb-3 text-black">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <h1 className="text-xl font-extrabold tracking-tight uppercase">{settings?.shopName || "SRI VISHNU PRIYA STORES"}</h1>
+                    <p className="text-xs">{settings?.address || "Main Road, Shop #12"}</p>
+                    <p className="text-xs">{settings?.phone ? `Ph: ${settings.phone}` : ""} {settings?.gstin ? `| GSTIN: ${settings.gstin}` : ""}</p>
+                  </div>
+                  <div className="text-right">
+                    <h2 className="text-base font-black uppercase text-gray-900">KHATA CUSTOMER STATEMENT</h2>
+                    <p className="text-xs font-bold font-mono">Period: {fromLabel} — {toLabel}</p>
+                  </div>
+                </div>
+
+                <div className="mt-3 pt-2 border-t border-gray-300 grid grid-cols-2 text-xs gap-2 items-center">
+                  <div className="flex items-center gap-2.5">
+                    {selectedKhata.photo && (
+                      <img src={selectedKhata.photo} alt={selectedKhata.name} className="w-10 h-10 rounded-full object-cover border border-gray-300 flex-shrink-0" />
+                    )}
+                    <div>
+                      <p className="font-bold text-sm">{selectedKhata.name}</p>
+                      <p>Type: {selectedKhata.type || "Retail"} {selectedKhata.phone ? `| Ph: ${selectedKhata.phone}` : ""}</p>
+                      {selectedKhata.company && <p>Company: {selectedKhata.company}</p>}
+                    </div>
+                  </div>
+                  <div className="text-right font-mono">
+                    <p className="font-bold text-sm">Current Outstanding: ₹{(selectedKhata.dueAmount || 0).toLocaleString("en-IN")}</p>
+                    <p className="text-[11px] text-gray-600">Generated: {new Date().toLocaleDateString("en-GB")}</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Header Following Section 1 & 16 (Hidden when printing) */}
+              <div className="p-5 border-b border-gray-200 bg-gray-50 flex items-center justify-between print:hidden">
+                <div className="flex items-center gap-3">
+                  {selectedKhata.photo ? (
+                    <img src={selectedKhata.photo} alt={selectedKhata.name} className="w-12 h-12 rounded-full object-cover border border-gray-300 shadow-sm" />
                   ) : (
-                    selectedKhata.khata.map((record: KhataRecord) => (
-                      <tr key={record.id} className="hover:bg-gray-50">
-                        <td className="px-5 py-3 text-xs text-gray-600 whitespace-nowrap">{record.date}</td>
-                        <td className="px-5 py-3">
-                          <p className="font-bold text-gray-800">{record.id}</p>
-                          {record.note && <p className="text-xs text-gray-500 mt-0.5">{record.note}</p>}
+                    <div className="w-12 h-12 rounded-full bg-blue-100 text-blue-700 font-bold text-base flex items-center justify-center border border-blue-200 flex-shrink-0">
+                      {selectedKhata.name.charAt(0).toUpperCase()}
+                    </div>
+                  )}
+                  <div>
+                    <div className="text-[10px] font-bold tracking-widest text-blue-700 uppercase">Khata Customer Statement</div>
+                    <div className="flex items-center gap-2 mt-0.5">
+                      <h2 className="font-extrabold text-xl text-gray-900">{selectedKhata.name}</h2>
+                    {customers.length > 1 && (
+                      <select
+                        value={selectedKhata.id}
+                        onChange={e => {
+                          const found = customers.find(c => String(c.id) === e.target.value);
+                          if (found) setSelectedKhata(found);
+                        }}
+                        className="px-2 py-0.5 rounded border border-gray-300 bg-white text-xs font-bold text-gray-700"
+                      >
+                        {customers.map(c => (
+                          <option key={c.id} value={c.id}>
+                            Switch to: {c.name}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  </div>
+                  <p className="text-xs text-gray-600 font-semibold mt-0.5">
+                    Type: <span className="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-[11px] font-bold">{selectedKhata.type || "Retail"}</span>
+                    {selectedKhata.phone ? ` • Phone: ${selectedKhata.phone}` : ""}
+                    {selectedKhata.company ? ` • Co: ${selectedKhata.company}` : ""}
+                    {selectedKhata.gstin ? ` • GSTIN: ${selectedKhata.gstin}` : ""}
+                  </p>
+                </div>
+              </div>
+              <button onClick={() => setSelectedKhata(null)} className="p-2 rounded-lg hover:bg-gray-200 text-gray-500">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+              {/* Date From → Date To Selector Bar (Hidden when printing) */}
+              <div className="p-4 bg-slate-100 border-b border-gray-200 space-y-3 print:hidden">
+                <div className="flex items-center justify-between flex-wrap gap-3">
+                  <div className="flex items-center gap-3 flex-wrap">
+                    {/* Date From Input */}
+                    <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border border-gray-300 shadow-sm">
+                      <Calendar className="w-4 h-4 text-gray-500" />
+                      <span className="text-xs font-bold text-gray-700">Date From:</span>
+                      <input
+                        type="date"
+                        value={statementDateFrom}
+                        onChange={e => setStatementDateFrom(e.target.value)}
+                        className="text-xs font-mono font-bold bg-transparent text-gray-900 focus:outline-none"
+                      />
+                    </div>
+
+                    <span className="text-xs font-bold text-gray-400">→</span>
+
+                    {/* Date To Input */}
+                    <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border border-gray-300 shadow-sm">
+                      <Calendar className="w-4 h-4 text-gray-500" />
+                      <span className="text-xs font-bold text-gray-700">Date To:</span>
+                      <input
+                        type="date"
+                        value={statementDateTo}
+                        onChange={e => setStatementDateTo(e.target.value)}
+                        className="text-xs font-mono font-bold bg-transparent text-gray-900 focus:outline-none"
+                      />
+                    </div>
+
+                    {/* Apply & Reset Buttons */}
+                    <button
+                      onClick={handleApplyDates}
+                      className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-lg transition-colors shadow-sm"
+                    >
+                      Apply
+                    </button>
+                    <button
+                      onClick={handleResetDates}
+                      className="px-3 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold text-xs rounded-lg transition-colors"
+                    >
+                      Reset
+                    </button>
+                  </div>
+
+                  {/* Quick Preset Buttons */}
+                  <div className="flex items-center gap-1 bg-white p-1 rounded-lg border border-gray-200">
+                    <button onClick={() => handleQuickPreset("today")} className="px-2.5 py-1 text-[11px] font-bold text-gray-700 hover:bg-gray-100 rounded">Today</button>
+                    <button onClick={() => handleQuickPreset("month")} className="px-2.5 py-1 text-[11px] font-bold text-blue-700 hover:bg-blue-50 rounded">This Month</button>
+                    <button onClick={() => handleQuickPreset("last_month")} className="px-2.5 py-1 text-[11px] font-bold text-gray-700 hover:bg-gray-100 rounded">Last Month</button>
+                    <button onClick={() => handleQuickPreset("all")} className="px-2.5 py-1 text-[11px] font-bold text-gray-700 hover:bg-gray-100 rounded">All Time</button>
+                  </div>
+                </div>
+
+                {/* Date Validation Banner */}
+                {statementDateError && (
+                  <div className="p-2 bg-red-100 border border-red-300 text-red-700 rounded-lg text-xs font-bold flex items-center gap-2">
+                    <AlertTriangle className="w-4 h-4 text-red-600 flex-shrink-0" />
+                    <span>{statementDateError}</span>
+                  </div>
+                )}
+              </div>
+
+              {/* Outstanding Summary Banner */}
+              <div className="p-4 bg-gradient-to-r from-blue-900 to-indigo-900 text-white flex justify-between items-center print:hidden">
+                <div>
+                  <p className="text-[11px] text-blue-200 font-bold uppercase tracking-wider mb-0.5">Current Outstanding</p>
+                  <p className="text-2xl font-black" style={{ fontFamily: "JetBrains Mono, monospace" }}>₹{(selectedKhata.dueAmount || 0).toLocaleString("en-IN")}</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-[11px] text-blue-200 font-bold uppercase tracking-wider mb-0.5">Statement Period</p>
+                  <p className="text-sm font-bold text-blue-100 font-mono">{fromLabel} — {toLabel}</p>
+                </div>
+              </div>
+
+              {/* Ledger Transactions Table */}
+              <div className="flex-1 overflow-y-auto p-0">
+                <table className="w-full text-sm border-collapse">
+                  <thead className="bg-gray-100 sticky top-0 border-b border-gray-200 print:bg-white print:border-black">
+                    <tr>
+                      <th className="text-left text-xs font-bold text-gray-600 print:text-black px-4 py-3">Date</th>
+                      <th className="text-left text-xs font-bold text-gray-600 print:text-black px-4 py-3">Transaction / Ref</th>
+                      <th className="text-left text-xs font-bold text-gray-600 print:text-black px-4 py-3">Type</th>
+                      <th className="text-right text-xs font-bold text-gray-600 print:text-black px-4 py-3">Debit (Credit Given)</th>
+                      <th className="text-right text-xs font-bold text-gray-600 print:text-black px-4 py-3">Credit (Payment Received)</th>
+                      <th className="text-right text-xs font-bold text-gray-600 print:text-black px-4 py-3">Balance</th>
+                      <th className="text-center text-xs font-bold text-gray-600 px-4 py-3 print:hidden">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100 print:divide-gray-300">
+                    {/* Opening Balance Row if date range applied */}
+                    {openingBalance !== 0 && (
+                      <tr className="bg-amber-50/60 font-bold print:bg-white">
+                        <td className="px-4 py-2.5 text-xs text-amber-900 print:text-black whitespace-nowrap font-mono">{fromLabel}</td>
+                        <td className="px-4 py-2.5 text-xs text-amber-950 print:text-black" colSpan={4}>
+                          Opening Balance as of {fromLabel}
                         </td>
-                        <td className="px-5 py-3 text-right font-bold text-red-600">
-                          {record.type === "credit" ? `₹${record.amount.toLocaleString("en-IN")}` : "-"}
+                        <td className="px-4 py-2.5 text-right font-mono text-xs font-black text-amber-950 print:text-black">
+                          ₹{openingBalance.toLocaleString("en-IN")}
                         </td>
-                        <td className="px-5 py-3 text-right font-bold text-green-600">
-                          {record.type === "payment" ? `₹${record.amount.toLocaleString("en-IN")}` : "-"}
-                        </td>
-                        <td className="px-5 py-3 text-right font-bold text-gray-900 bg-gray-50/50">
-                          ₹{record.balance.toLocaleString("en-IN")}
+                        <td className="print:hidden"></td>
+                      </tr>
+                    )}
+
+                    {filteredKhata.length === 0 ? (
+                      <tr>
+                        <td colSpan={7} className="py-10 text-center text-gray-400 text-sm font-medium italic">
+                          No transactions found between {fromLabel} and {toLabel}.
                         </td>
                       </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
+                    ) : (
+                      filteredKhata.map((record: KhataRecord) => (
+                        <tr key={record.id} className="hover:bg-gray-50 transition-colors print:bg-white">
+                          <td className="px-4 py-3 text-xs text-gray-700 print:text-black whitespace-nowrap font-semibold">{record.date}</td>
+                          <td className="px-4 py-3">
+                            <p className="font-bold text-gray-800 print:text-black text-xs font-mono">{record.receiptNumber || record.id}</p>
+                            {record.note && <p className="text-[11px] text-gray-500 print:text-black mt-0.5">{record.note}</p>}
+                            {record.referenceId && (
+                              <p className="text-[10px] text-gray-400 print:text-black font-mono">Ref: {record.referenceId}</p>
+                            )}
+                          </td>
+                          <td className="px-4 py-3">
+                            {record.type === "payment" ? (
+                              <div className="flex flex-col gap-1 items-start">
+                                <span className="text-[10px] font-black tracking-wider uppercase px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200 print:border-black print:bg-white print:text-black">
+                                  PAYMENT RECEIVED
+                                </span>
+                                {record.paymentMethod && (
+                                  <span className="text-[10px] text-gray-600 print:text-black font-medium">
+                                    Via {record.paymentMethod}
+                                  </span>
+                                )}
+                              </div>
+                            ) : (record.id && String(record.id).startsWith("OB")) || (record.note && record.note.toLowerCase().includes("opening balance")) ? (
+                              <span className="text-[10px] font-black tracking-wider uppercase px-2 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200 print:border-black print:bg-white print:text-black">
+                                OPENING BALANCE
+                              </span>
+                            ) : (record.id && String(record.id).startsWith("INV")) || (record.note && record.note.toLowerCase().includes("bill")) || (record.type as string) === "sale" ? (
+                              <span className="text-[10px] font-black tracking-wider uppercase px-2 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-200 print:border-black print:bg-white print:text-black">
+                                SALE
+                              </span>
+                            ) : (
+                              <span className="text-[10px] font-black tracking-wider uppercase px-2 py-0.5 rounded bg-blue-100 text-blue-800 border border-blue-200 print:border-black print:bg-white print:text-black">
+                                CREDIT
+                              </span>
+                            )}
+                          </td>
+                          <td className="px-4 py-3 text-right font-bold text-red-600 print:text-black font-mono">
+                            {record.type === "credit" ? `₹${record.amount.toLocaleString("en-IN")}` : "-"}
+                          </td>
+                          <td className="px-4 py-3 text-right font-bold text-emerald-600 print:text-black font-mono">
+                            {record.type === "payment" ? `₹${record.amount.toLocaleString("en-IN")}` : "-"}
+                          </td>
+                          <td className="px-4 py-3 text-right font-bold text-gray-900 print:text-black bg-gray-50/50 print:bg-white font-mono">
+                            ₹{record.balance.toLocaleString("en-IN")}
+                          </td>
+                          <td className="px-4 py-3 text-center print:hidden">
+                            {record.type === "payment" && (
+                              <button
+                                onClick={() => {
+                                  setActiveReceipt({
+                                    receiptNumber: record.receiptNumber || record.id,
+                                    date: record.date,
+                                    customerName: selectedKhata.name,
+                                    customerType: selectedKhata.type,
+                                    customerPhone: selectedKhata.phone,
+                                    customerCompany: selectedKhata.company,
+                                    previousBalance: record.previousBalance || record.balance + record.amount,
+                                    amountReceived: record.amount,
+                                    remainingBalance: record.balance,
+                                    paymentMethod: record.paymentMethod || "Cash",
+                                    referenceId: record.referenceId,
+                                    note: record.note,
+                                  });
+                                }}
+                                className="p-1 text-emerald-700 hover:bg-emerald-100 rounded transition-colors"
+                                title="Print Payment Receipt"
+                              >
+                                <Printer className="w-4 h-4" />
+                              </button>
+                            )}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
 
-            <div className="p-4 border-t border-gray-200 bg-gray-50 flex gap-3 justify-end">
-              <button className="px-4 py-2 bg-white border border-gray-300 text-gray-700 font-bold text-sm rounded hover:bg-gray-100 flex items-center gap-2">
-                <Printer className="w-4 h-4" /> Print Ledger
-              </button>
-              <button onClick={() => setShowPaymentModal(true)} className="px-4 py-2 bg-green-600 text-white font-bold text-sm rounded hover:bg-green-700 flex items-center gap-2 shadow-sm">
-                <Plus className="w-4 h-4" /> Record Payment
-              </button>
+              {/* Action Buttons (Hidden when printing) */}
+              <div className="p-4 border-t border-gray-200 bg-gray-50 flex gap-3 justify-between items-center print:hidden">
+                <button
+                  onClick={() => window.print()}
+                  className="px-4 py-2 bg-white border border-gray-300 text-gray-700 font-bold text-sm rounded hover:bg-gray-100 flex items-center gap-2"
+                >
+                  <Printer className="w-4 h-4" /> Print Statement ({fromLabel} — {toLabel})
+                </button>
+                <button
+                  onClick={() => openPaymentForCustomer(selectedKhata)}
+                  className="px-4 py-2 bg-emerald-600 text-white font-bold text-sm rounded hover:bg-emerald-700 flex items-center gap-2 shadow-sm"
+                >
+                  <CreditCard className="w-4 h-4" /> Receive Payment
+                </button>
+              </div>
             </div>
           </div>
-        </div>
+        );
+      })()}
+
+      {/* Render Khata Bulk Load Modal */}
+      {showBulkLoad && (
+        <KhataBulkLoadModal
+          existingCustomers={customers}
+          businessDate={businessDate}
+          onClose={() => setShowBulkLoad(false)}
+          onRefresh={refreshDataset}
+        />
       )}
 
-      {showPaymentModal && selectedKhata && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[60] p-4">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-sm overflow-hidden p-6">
-            <h3 className="font-bold text-lg text-gray-900 mb-4">Record Payment</h3>
-            <p className="text-sm text-gray-600 mb-4">Receiving payment from <strong>{selectedKhata.name}</strong>.</p>
+      {/* Render Khata Payment Modal */}
+      {showPaymentModal && (
+        <KhataPaymentModal
+          customers={customers}
+          initialCustomer={paymentTargetCustomer}
+          businessDate={businessDate}
+          onClose={() => {
+            setShowPaymentModal(false);
+            setPaymentTargetCustomer(null);
+          }}
+          onRecordPayment={async (id, paymentData) => {
+            const res = await onRecordPayment(id, paymentData);
+            await refreshDataset();
+            if (selectedKhata && selectedKhata.id === id) {
+              const updatedCust = customers.find(c => c.id === id);
+              if (updatedCust) setSelectedKhata(updatedCust);
+            }
+            return res;
+          }}
+        />
+      )}
 
-            <div className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">Amount Received (₹)</label>
-                <input type="number" min="1" value={paymentAmount} onChange={e => setPaymentAmount(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500" placeholder="e.g. 1000" />
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">Payment Note (Optional)</label>
-                <input value={paymentNote} onChange={e => setPaymentNote(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500" placeholder="e.g. Cash handed to Admin" />
-              </div>
-            </div>
-
-            <div className="flex gap-3 mt-6">
-              <button onClick={() => { setShowPaymentModal(false); setPaymentAmount(""); setPaymentNote(""); }} className="flex-1 py-2 rounded-lg bg-gray-100 text-gray-700 font-bold text-sm hover:bg-gray-200 transition-colors">Cancel</button>
-              <button onClick={async () => {
-                const amt = Number(paymentAmount);
-                if (amt > 0) {
-                  await onRecordPayment(selectedKhata.id, amt, paymentNote);
-                  setShowPaymentModal(false);
-                  setPaymentAmount("");
-                  setPaymentNote("");
-                  // Update local modal view state so it reflects instantly
-                  setSelectedKhata(prev => prev ? { ...prev, dueAmount: Math.max(0, (prev.dueAmount || 0) - amt), khata: [{ id: `PAY-${Math.floor(Math.random() * 10000)}`, date: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }), type: "payment", amount: amt, balance: Math.max(0, (prev.dueAmount || 0) - amt), note: paymentNote || "Cash Payment Received" }, ...(prev.khata || [])] } : null);
-                }
-              }} disabled={!paymentAmount || Number(paymentAmount) <= 0} className="flex-1 py-2 rounded-lg bg-green-600 text-white font-bold text-sm hover:bg-green-700 transition-colors disabled:opacity-50">Save Payment</button>
-            </div>
-          </div>
-        </div>
+      {/* Render Payment Receipt Modal */}
+      {activeReceipt && (
+        <KhataPaymentReceiptModal
+          receipt={activeReceipt}
+          settings={settings}
+          onClose={() => setActiveReceipt(null)}
+        />
       )}
     </div>
   );
@@ -4080,6 +5934,31 @@ function SettingsScreen({ settings, setSettings, onResetDb }: {
   useEffect(() => {
     fetch("/api/users").then(r => r.json()).then(d => setUsersList(d.users || []));
   }, []);
+
+  // One-time sync: only populate form fields when settings first load from backend.
+  // We use a ref so user edits to toggles are NOT reset on every re-render.
+  const settingsSyncedRef = useRef(false);
+  useEffect(() => {
+    // Only sync once — when settings arrive fresh from the server (not on user-triggered re-renders)
+    if (settingsSyncedRef.current) return;
+    settingsSyncedRef.current = true;
+    setShopName(settings.shopName);
+    setShopSubtitle(settings.shopSubtitle || "");
+    setGst(settings.gstIn);
+    setPhone(settings.phone);
+    setAddress(settings.address);
+    setGstRate(settings.defaultGstRate);
+    setGstOn(settings.defaultGstOn);
+    setTabOptions(settings.tabPortalOptions || {});
+    setReceiptSettings(settings.receiptSettings || {});
+    setPrinterType(settings.printerType);
+    setPrinterCopies(settings.printerCopies);
+    setAdminPassword(settings.adminPassword || "");
+    setLogo(settings.logo || "");
+    setSignature(settings.signature || "");
+    setCompanyList(settings.companyList || []);
+    setCustomerTypes(settings.customerTypes || ["School", "College", "Bank", "Office", "Company", "Government", "Retail Customer", "Khata Customer"]);
+  }, [settings]);
 
   // ── Save / Reset UI state ──
   const [saving, setSaving] = useState(false);
@@ -4722,7 +6601,12 @@ function amountInWords(num: number): string {
   return res;
 }
 
-function ReceiptScreen({ receiptData, saleStatus, settings }: { receiptData: ReceiptData | null; saleStatus: string; settings?: AppSettings }) {
+function ReceiptScreen({ receiptData, saleStatus, settings, onBack }: {
+  receiptData: ReceiptData | null;
+  saleStatus: string;
+  settings?: AppSettings;
+  onBack: () => void;
+}) {
   const receipt = receiptData ?? {
     items: [
       { id: 1, name: "A4 Paper Bundle (500 Sheets)", price: 250, qty: 10, category: "Stationery" },
@@ -4849,7 +6733,7 @@ function ReceiptScreen({ receiptData, saleStatus, settings }: { receiptData: Rec
         )}
 
         {/* Actions */}
-        <div className="flex flex-wrap gap-2 mb-3 print:hidden">
+        <div className="flex flex-wrap gap-2 mb-3 print:hidden items-center">
           <button onClick={() => window.print()} className="flex items-center gap-2 px-4 py-2 bg-blue-900 text-white rounded-lg text-sm font-medium hover:bg-blue-800 transition-colors">
             <Printer className="w-4 h-4" /> Print {printType}
           </button>
@@ -4861,6 +6745,13 @@ function ReceiptScreen({ receiptData, saleStatus, settings }: { receiptData: Rec
           >
             <Edit2 className="w-4 h-4" />
             {showEditPanel ? "Close Editor" : "Edit Bill Details"}
+          </button>
+          <button
+            onClick={onBack}
+            className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-bold hover:bg-emerald-700 transition-colors ml-auto shadow-sm"
+          >
+            <ShoppingCart className="w-4.5 h-4.5" />
+            Back to POS (New Bill)
           </button>
         </div>
 
@@ -5997,19 +7888,25 @@ export default function App() {
     }
   };
 
-  const recordPaymentToServer = async (id: number, amount: number, note?: string) => {
+  const recordPaymentToServer = async (id: number, paymentData: any) => {
     try {
+      const payload = typeof paymentData === "number" ? { amount: paymentData } : paymentData;
       const response = await fetch(`/api/customers/${id}/payment`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ amount, note }),
+        body: JSON.stringify(payload),
       });
       if (response.ok) {
         const data = await response.json();
         setCustomers(prev => prev.map(c => c.id === id ? data.customer : c));
+        return data;
+      } else {
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err.error || "Payment recording failed");
       }
     } catch (error) {
       console.warn("Could not record payment:", error);
+      throw error;
     }
   };
 
@@ -6301,11 +8198,12 @@ export default function App() {
         tabPortalOptions={settings.tabPortalOptions}
         userName={userName}
         currentUser={currentUser}
+        setPortalMode={setPortalMode}
       />
       <div className="flex-1 flex flex-col overflow-hidden">
         <Topbar title={title} subtitle={subtitle} userName={userName} portalMode={portalMode} />
         {screen === "dashboard" && <Dashboard setScreen={setScreen} summary={summary} sales={salesHistory} onFetchSummary={fetchSummaryForRange} onBusinessDateChange={setBusinessDate} />}
-        {screen === "pos" && (
+        <div className={screen === "pos" ? "flex-1 flex flex-col overflow-hidden" : "hidden"}>
           <POSScreen
             setScreen={setScreen}
             productRows={productRows}
@@ -6323,7 +8221,7 @@ export default function App() {
             }}
             onPreviewReceipt={previewReceipt}
           />
-        )}
+        </div>
         {screen === "products" && (
           <ProductsScreen productRows={productRows} onSaveProduct={saveProductToServer} onDeleteProduct={deleteProduct} onRefresh={refreshDataset} />
         )}
@@ -6337,8 +8235,8 @@ export default function App() {
           </div>
         )}
         {screen === "inventory" && <InventoryScreen productRows={productRows} sales={salesHistory} onRefresh={refreshDataset} />}
-        {screen === "purchases" && <PurchasesScreen purchases={purchases} onAddPurchase={addPurchaseToServer} />}
-        {screen === "customers" && <CustomersScreen customers={customers} onAddCustomer={addCustomerToServer} onRecordPayment={recordPaymentToServer} refreshDataset={refreshDataset} />}
+        {screen === "purchases" && <PurchasesScreen purchases={purchases} onAddPurchase={addPurchaseToServer} setScreen={setScreen} />}
+        {screen === "customers" && <CustomersScreen customers={customers} onAddCustomer={addCustomerToServer} onRecordPayment={recordPaymentToServer} refreshDataset={refreshDataset} businessDate={businessDate} settings={settings} />}
         {screen === "history" && <BillHistoryScreen
           sales={salesHistory}
           businessDate={businessDate}
@@ -6416,7 +8314,20 @@ export default function App() {
         {screen === "settings" && portalMode === "admin" && (
           <SettingsScreen settings={settings} setSettings={setSettings} onResetDb={resetDatabase} />
         )}
-        {screen === "receipt" && <ReceiptScreen receiptData={receiptData} saleStatus={saleStatus} settings={settings} />}
+        {screen === "receipt" && (
+          <ReceiptScreen
+            receiptData={receiptData}
+            saleStatus={saleStatus}
+            settings={settings}
+            onBack={() => {
+              if (receiptData?.invoice === "PREVIEW") {
+                setScreen("pos");
+              } else {
+                window.location.reload();
+              }
+            }}
+          />
+        )}
       </div>
     </div>
   );

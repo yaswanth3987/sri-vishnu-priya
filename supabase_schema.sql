@@ -64,6 +64,7 @@ CREATE TABLE IF NOT EXISTS public.customers (
   due_amount NUMERIC DEFAULT 0,
   credit_limit NUMERIC DEFAULT 0,
   khata JSONB DEFAULT '[]'::jsonb,
+  photo TEXT DEFAULT '',
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 

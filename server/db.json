@@ -4,7 +4,7 @@
       "id": 1,
       "name": "Dettol hand wash",
       "category": "Stationery",
-      "stock": 829,
+      "stock": 824,
       "price": 100,
       "cost": 0,
       "gst": 0,
@@ -16,7 +16,7 @@
       "id": 2,
       "name": "Eraser 1pic",
       "category": "Stationery",
-      "stock": 842,
+      "stock": 841,
       "price": 5,
       "cost": 0,
       "gst": 0,
@@ -52,7 +52,7 @@
       "id": 5,
       "name": "No4 book binging single rule",
       "category": "Stationery",
-      "stock": 836,
+      "stock": 835,
       "price": 240,
       "cost": 0,
       "gst": 0,
@@ -280,7 +280,7 @@
       "id": 25,
       "name": "OHP sheet",
       "category": "Stationery",
-      "stock": 846,
+      "stock": 845,
       "price": 400,
       "cost": 0,
       "gst": 0,
@@ -2428,6 +2428,127 @@
       "dueAmount": 0,
       "creditLimit": 0,
       "khata": []
+    },
+    {
+      "id": 7,
+      "name": "yaswanth",
+      "type": "Retail",
+      "phone": "-",
+      "email": "",
+      "total": 0,
+      "visits": 1,
+      "lastVisit": "21/08/2026",
+      "dueAmount": 340,
+      "creditLimit": 0,
+      "khata": [
+        {
+          "id": "INV-104",
+          "date": "22 Aug 2026",
+          "type": "credit",
+          "amount": 340,
+          "balance": 340,
+          "note": "Bill #104 (Edited)"
+        },
+        {
+          "id": "INV-107",
+          "date": "22 Aug 2026",
+          "type": "credit",
+          "amount": 100,
+          "balance": 100,
+          "note": "Bill #107"
+        },
+        {
+          "id": "PR-0005",
+          "receiptNumber": "PR-0005",
+          "date": "22 Aug 2026",
+          "businessDate": "2026-08-22",
+          "type": "payment",
+          "amount": 5,
+          "balance": 0,
+          "previousBalance": 5,
+          "note": "",
+          "paymentMethod": "Cash",
+          "referenceId": "",
+          "createdAt": "2026-08-22T15:52:07.912Z",
+          "submissionId": "SUB-1787413927888-fd9i4"
+        },
+        {
+          "id": "INV-105",
+          "date": "22 Aug 2026",
+          "type": "credit",
+          "amount": 5,
+          "balance": 5,
+          "note": "Bill #105"
+        },
+        {
+          "id": "PR-0004",
+          "receiptNumber": "PR-0004",
+          "date": "22 Aug 2026",
+          "businessDate": "2026-08-22",
+          "type": "payment",
+          "amount": 50,
+          "balance": 0,
+          "previousBalance": 50,
+          "note": "",
+          "paymentMethod": "Cash",
+          "referenceId": "",
+          "createdAt": "2026-08-22T14:01:29.196Z",
+          "submissionId": "SUB-1787407289173-fglme"
+        },
+        {
+          "id": "PR-0003",
+          "receiptNumber": "PR-0003",
+          "date": "22 Aug 2026",
+          "businessDate": "2026-08-22",
+          "type": "payment",
+          "amount": 50,
+          "balance": 50,
+          "previousBalance": 100,
+          "note": "",
+          "paymentMethod": "UPI",
+          "referenceId": "",
+          "createdAt": "2026-08-22T13:30:40.055Z",
+          "submissionId": "SUB-1787405440046-0kp4k"
+        },
+        {
+          "id": "PR-0002",
+          "receiptNumber": "PR-0002",
+          "date": "22 Aug 2026",
+          "businessDate": "2026-08-22",
+          "type": "payment",
+          "amount": 400,
+          "balance": 0,
+          "previousBalance": 400,
+          "note": "",
+          "paymentMethod": "UPI",
+          "referenceId": "",
+          "createdAt": "2026-08-22T13:24:20.235Z",
+          "submissionId": "SUB-1787405060235-y0yc3"
+        },
+        {
+          "id": "PR-0001",
+          "receiptNumber": "PR-0001",
+          "date": "22 Aug 2026",
+          "businessDate": "2026-08-22",
+          "type": "payment",
+          "amount": 200,
+          "balance": 400,
+          "previousBalance": 600,
+          "note": "",
+          "paymentMethod": "Cash",
+          "referenceId": "",
+          "createdAt": "2026-08-22T13:23:58.260Z",
+          "submissionId": "SUB-1787405038204-0zc0n"
+        },
+        {
+          "id": "INV-102",
+          "date": "21 Aug 2026",
+          "note": "Bill #102 (Edited)",
+          "type": "credit",
+          "amount": 600,
+          "balance": 600
+        }
+      ]
     }
   ],
   "sales": [
@@ -7092,6 +7213,179 @@
       "paymentMethod": "Cash",
       "billType": "Tax Invoice",
       "status": "active"
+    },
+    {
+      "id": 102,
+      "billNumber": 102,
+      "billDate": "2026-08-21",
+      "createdAt": "2026-08-21T15:58:45.005+00:00",
+      "customer": "KRISHNAVANI JR COLLAGE",
+      "customerType": "Retail Customer",
+      "items": [
+        {
+          "id": 1,
+          "gst": 0,
+          "qty": 1,
+          "name": "Dettol hand wash",
+          "price": 100,
+          "category": "Stationery"
+        }
+      ],
+      "total": 100,
+      "subtotal": 100,
+      "tax": 0,
+      "paymentMethod": "Cash",
+      "billType": "Tax Invoice",
+      "status": "active"
+    },
+    {
+      "id": 103,
+      "billNumber": 103,
+      "billDate": "2026-08-21",
+      "createdAt": "2026-08-21T16:12:11.561+00:00",
+      "customer": "Retail Customer",
+      "customerType": "Retail Customer",
+      "items": [
+        {
+          "id": 1787328724930,
+          "gst": 0,
+          "qty": 1,
+          "name": "sales",
+          "price": 41000,
+          "category": "Custom"
+        }
+      ],
+      "total": 41000,
+      "subtotal": 41000,
+      "tax": 0,
+      "paymentMethod": "Cash",
+      "billType": "Tax Invoice",
+      "status": "active"
+    },
+    {
+      "id": 104,
+      "billNumber": 1,
+      "billDate": "2026-08-22",
+      "customer": "yaswanth",
+      "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
+      "items": [
+        {
+          "id": 1,
+          "name": "Dettol hand wash",
+          "price": 100,
+          "qty": 1,
+          "category": "Stationery",
+          "gst": 0
+        },
+        {
+          "id": 5,
+          "name": "No4 book binging single rule",
+          "price": 240,
+          "qty": 1,
+          "category": "Stationery",
+          "gst": 0,
+          "isCustom": false
+        }
+      ],
+      "subtotal": 340,
+      "tax": 0,
+      "total": 340,
+      "billType": "Cash Bill",
+      "paymentMethod": "Khata",
+      "createdAt": "2026-08-22T13:30:15.866Z",
+      "updatedAt": "2026-08-22T16:50:19.900Z",
+      "editHistory": [
+        {
+          "editedAt": "2026-08-22T16:50:19.899Z",
+          "editedBy": "Vishnu Mohan Rao",
+          "editReason": "",
+          "oldTotal": 100,
+          "newTotal": 340,
+          "oldCustomer": "yaswanth",
+          "newCustomer": "yaswanth",
+          "oldPaymentMethod": "Khata",
+          "newPaymentMethod": "Khata",
+          "oldItemCount": 1,
+          "newItemCount": 2
+        }
+      ]
+    },
+    {
+      "id": 105,
+      "billNumber": 2,
+      "billDate": "2026-08-22",
+      "customer": "yaswanth",
+      "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
+      "items": [
+        {
+          "id": 2,
+          "name": "Eraser 1pic",
+          "price": 5,
+          "qty": 1,
+          "category": "Stationery",
+          "gst": 0
+        }
+      ],
+      "subtotal": 5,
+      "tax": 0,
+      "total": 5,
+      "billType": "Cash Bill",
+      "paymentMethod": "Khata",
+      "createdAt": "2026-08-22T14:18:54.801Z"
+    },
+    {
+      "id": 106,
+      "billNumber": 3,
+      "billDate": "2026-08-22",
+      "customer": "Retail Customer",
+      "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
+      "items": [
+        {
+          "id": 1,
+          "name": "Dettol hand wash",
+          "price": 100,
+          "qty": 1,
+          "category": "Stationery",
+          "gst": 0
+        }
+      ],
+      "subtotal": 100,
+      "tax": 0,
+      "total": 100,
+      "billType": "Cash Bill",
+      "paymentMethod": "Cash",
+      "createdAt": "2026-08-22T15:49:56.477Z"
+    },
+    {
+      "id": 107,
+      "billNumber": 4,
+      "billDate": "2026-08-22",
+      "customer": "yaswanth",
+      "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
+      "items": [
+        {
+          "id": 1787417142503,
+          "name": "Dettol hand wash",
+          "price": 100,
+          "qty": 1,
+          "category": "Custom",
+          "gst": 0
+        }
+      ],
+      "subtotal": 100,
+      "tax": 0,
+      "total": 100,
+      "billType": "Cash Bill",
+      "paymentMethod": "Khata",
+      "createdAt": "2026-08-22T16:45:52.640Z"
     }
   ],
   "purchases": [
@@ -7103,6 +7397,22 @@
       "amount": 20631,
       "status": "received",
       "billFile": ""
+    },
+    {
+      "supplier": "hy3iybt",
+      "amount": 2,
+      "date": "22 Aug 2026",
+      "items": 1,
+      "status": "received",
+      "id": "PO-002"
+    },
+    {
+      "supplier": "gokul enterpiress",
+      "amount": 20000,
+      "date": "22 Aug 2026",
+      "items": 1,
+      "status": "received",
+      "id": "PO-003"
     }
   ],
   "users": [
@@ -7157,5 +7467,6 @@
         "reports": false
       }
     }
-  ]
+  ],
+  "paymentReceiptCounter": 5
 }
