@@ -89,13 +89,32 @@ try {
 // ── Default Settings ──────────────────────────────────────────────────────────
 const defaultSettings = {
   shopName: "Sri Vishnu Priya Fancy And General Stores",
-  shopSubtitle: "& Book Store",
-  gstIn: "27AABCU9603R1ZX",
-  phone: "9876543210",
-  address: "Shop No. 12, MG Road, Pune - 411001",
-  defaultGstOn: true,
-  defaultGstRate: 18,
-  companyList: [],
+  shopSubtitle: "",
+  gstIn: "37AFUPV5737J1ZE",
+  phone: "9885054709",
+  address: "Gollamudivari Street, Sattenapalli",
+  defaultGstOn: false,
+  defaultGstRate: 0,
+  shops: [
+    {
+      name: "Sri Vishnu Priya Fancy And General Stores",
+      address: "Gollamudivari Street, Sattenapalli",
+      phone: "9885054709",
+      gstIn: "37AFUPV5737J1ZE",
+      isDefault: true,
+    },
+    {
+      name: "THE VISHNUPRIYA COOPERATIVE CONSUMERS STORES LTD",
+      address: "Gollamudivari Street, Sattenapalli",
+      phone: "9885054709",
+      gstIn: "37AFUPV5737J2ZD",
+      isDefault: false,
+    },
+  ],
+  companyList: [
+    "Sri Vishnu Priya Fancy And General Stores",
+    "THE VISHNUPRIYA COOPERATIVE CONSUMERS STORES LTD",
+  ],
   tabPortalOptions: {
     dashboard: false, pos: false, products: true,
     inventory: true, purchases: false, customers: false, reports: false,
@@ -1191,6 +1210,7 @@ app.post("/api/settings", async (req, res) => {
     adminPassword: incoming.adminPassword ?? appSettings.adminPassword,
     logo: incoming.logo !== undefined ? incoming.logo : (appSettings.logo ?? ""),
     signature: incoming.signature !== undefined ? incoming.signature : (appSettings.signature ?? ""),
+    shops: incoming.shops ?? appSettings.shops ?? [],
     companyList: incoming.companyList ?? appSettings.companyList ?? [],
     customerTypes: incoming.customerTypes ?? appSettings.customerTypes ?? ["School", "College", "Bank", "Office", "Company", "Government", "Retail Customer", "Khata Customer"],
   };

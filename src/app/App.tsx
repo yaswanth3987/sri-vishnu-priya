@@ -2219,11 +2219,47 @@ function POSScreen({
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-sm font-semibold text-gray-700">Billed By (For Company)</label>
-                  <input list="companies-list" type="text" value={billingCompany} onChange={e => setBillingCompany(e.target.value)} placeholder="e.g. Sri Vishnu Priya (Leave blank for default)" className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:ring-2 focus:ring-blue-500 bg-gray-50" />
+                  <div className="flex justify-between items-center">
+                    <label className="text-sm font-semibold text-gray-700">Billed By (Shop / Company)</label>
+                    {billingCompany && (
+                      <button
+                        type="button"
+                        onClick={() => setBillingCompany("")}
+                        className="text-[11px] text-blue-600 hover:underline"
+                      >
+                        Reset to Default
+                      </button>
+                    )}
+                  </div>
+                  <input
+                    list="companies-list"
+                    type="text"
+                    value={billingCompany}
+                    onChange={e => setBillingCompany(e.target.value)}
+                    placeholder="Sri Vishnu Priya Fancy And General Stores (Default)"
+                    className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:ring-2 focus:ring-blue-500 bg-gray-50"
+                  />
                   <datalist id="companies-list">
                     {settings?.companyList?.map((c: string) => <option key={c} value={c} />)}
                   </datalist>
+                  {settings?.shops && settings.shops.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 mt-1">
+                      {settings.shops.map(sh => (
+                        <button
+                          key={sh.name}
+                          type="button"
+                          onClick={() => setBillingCompany(sh.name === settings.shopName ? "" : sh.name)}
+                          className={`px-2 py-0.5 rounded text-[11px] font-medium border transition-colors ${
+                            (billingCompany === sh.name || (!billingCompany && sh.name === settings.shopName))
+                              ? "bg-blue-100 border-blue-500 text-blue-800 font-bold"
+                              : "bg-white border-gray-300 text-gray-600 hover:bg-gray-100"
+                          }`}
+                        >
+                          🏪 {sh.name.length > 32 ? sh.name.slice(0, 30) + "…" : sh.name}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 <div className="flex gap-4">
@@ -5925,6 +5961,7 @@ function SettingsScreen({ settings, setSettings, onResetDb }: {
   const [adminPassword, setAdminPassword] = useState(settings.adminPassword || "");
   const [logo, setLogo] = useState(settings.logo || "");
   const [signature, setSignature] = useState(settings.signature || "");
+  const [shops, setShops] = useState<ShopProfile[]>(settings.shops || []);
   const [companyList, setCompanyList] = useState<string[]>(settings.companyList || []);
   const [newCompany, setNewCompany] = useState("");
   const [customerTypes, setCustomerTypes] = useState<string[]>(settings.customerTypes || ["School", "College", "Bank", "Office", "Company", "Government", "Retail Customer", "Khata Customer"]);
@@ -5956,6 +5993,7 @@ function SettingsScreen({ settings, setSettings, onResetDb }: {
     setAdminPassword(settings.adminPassword || "");
     setLogo(settings.logo || "");
     setSignature(settings.signature || "");
+    setShops(settings.shops || []);
     setCompanyList(settings.companyList || []);
     setCustomerTypes(settings.customerTypes || ["School", "College", "Bank", "Office", "Company", "Government", "Retail Customer", "Khata Customer"]);
   }, [settings]);
@@ -5993,6 +6031,7 @@ function SettingsScreen({ settings, setSettings, onResetDb }: {
       adminPassword,
       logo,
       signature,
+      shops,
       companyList,
       customerTypes,
     };
@@ -6199,6 +6238,62 @@ function SettingsScreen({ settings, setSettings, onResetDb }: {
               </div>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Configured Shops & Outlets */}
+      <div className="bg-card rounded-xl border border-border shadow-sm p-5">
+        <div className="flex justify-between items-center mb-4">
+          <div>
+            <h3 className="font-semibold text-foreground">Registered Shops & Outlets</h3>
+            <p className="text-xs text-muted-foreground mt-0.5">Switch default shop or manage multiple shop billing profiles</p>
+          </div>
+          <span className="text-xs bg-blue-50 text-blue-700 border border-blue-200 px-2.5 py-1 rounded-full font-medium">
+            {shops.length} Active Shops
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {shops.map(s => {
+            const isCurrentlyActive = shopName === s.name;
+            return (
+              <div
+                key={s.name}
+                className={`p-4 rounded-xl border transition-all ${
+                  isCurrentlyActive
+                    ? "bg-blue-50/70 border-blue-400 shadow-sm ring-1 ring-blue-300"
+                    : "bg-gray-50/70 border-gray-200 hover:border-gray-300"
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2 mb-2">
+                  <h4 className="font-bold text-sm text-gray-900 leading-snug">{s.name}</h4>
+                  {isCurrentlyActive ? (
+                    <span className="px-2 py-0.5 bg-blue-600 text-white rounded text-[10px] font-bold shrink-0">
+                      Primary
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShopName(s.name);
+                        setGst(s.gstIn);
+                        setPhone(s.phone);
+                        setAddress(s.address);
+                      }}
+                      className="px-2 py-0.5 bg-white border border-gray-300 hover:border-blue-500 hover:text-blue-600 text-gray-700 rounded text-[10px] font-medium transition-colors shrink-0"
+                    >
+                      Set as Primary
+                    </button>
+                  )}
+                </div>
+                <div className="space-y-1 text-xs text-gray-600">
+                  <p><span className="font-medium text-gray-800">GSTIN:</span> <span className="font-mono">{s.gstIn}</span></p>
+                  <p><span className="font-medium text-gray-800">Phone:</span> {s.phone}</p>
+                  <p><span className="font-medium text-gray-800">Address:</span> {s.address}</p>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
 
@@ -6716,6 +6811,23 @@ function ReceiptScreen({ receiptData, saleStatus, settings, onBack }: {
   const layoutClass = printWidths[printType] || printWidths["Inkjet / Laser (A5)"];
   const isThermal = printType.includes("Thermal");
 
+  // Determine active shop for receipt header & signature
+  const activeShop = settings?.shops?.find(
+    s => s.name?.toLowerCase().trim() === receipt.billingCompany?.toLowerCase().trim()
+  ) || (receipt.billingCompany && receipt.billingCompany.trim() !== "" && receipt.billingCompany !== settings?.shopName
+    ? {
+        name: receipt.billingCompany,
+        address: settings?.address || "Gollamudivari Street, Sattenapalli",
+        phone: settings?.phone || "9885054709",
+        gstIn: settings?.gstIn || "37AFUPV5737J1ZE",
+      }
+    : {
+        name: settings?.shopName || "Sri Vishnu Priya Fancy And General Stores",
+        address: settings?.address || "Gollamudivari Street, Sattenapalli",
+        phone: settings?.phone || "9885054709",
+        gstIn: settings?.gstIn || "37AFUPV5737J1ZE",
+      });
+
   return (
     <div className="flex-1 overflow-y-auto p-6 flex justify-center bg-gray-100 print:bg-white print:p-0">
       <div className={`mx-auto ${layoutClass}`}>
@@ -6829,12 +6941,12 @@ function ReceiptScreen({ receiptData, saleStatus, settings, onBack }: {
               </div>
             )}
             <div className="flex-1">
-              <h1 className="text-xl font-bold text-blue-900 uppercase leading-none tracking-tight">{settings?.shopName || "SRI VENKATESWARA STATIONERS"}</h1>
+              <h1 className="text-xl font-bold text-blue-900 uppercase leading-none tracking-tight">{activeShop.name}</h1>
               <p className="text-blue-600 font-medium text-[10px] mt-1 tracking-wide">{settings?.shopSubtitle || "Books | Stationery | Office Supplies | Gifts"}</p>
               <div className="text-[10px] text-gray-700 mt-2 space-y-0.5 leading-tight">
-                <p>{settings?.address || "12-1-47, Main Road, Kothapet, Vijayawada, AP - 520001"}</p>
-                <p>Ph: +91 {settings?.phone || "98765 43210"}</p>
-                <p className="font-semibold text-blue-900">GSTIN: {settings?.gstIn || "37ABCDE1234F1Z5"}</p>
+                <p>{activeShop.address}</p>
+                <p>Ph: +91 {activeShop.phone}</p>
+                <p className="font-semibold text-blue-900">GSTIN: {activeShop.gstIn}</p>
               </div>
             </div>
           </div>
@@ -6949,7 +7061,7 @@ function ReceiptScreen({ receiptData, saleStatus, settings, onBack }: {
             <div className="w-56 text-center">
               {rs.showAuthorizedSignature !== false && (
                 <>
-                  <p className="font-bold text-blue-900 text-[10px] mb-6 tracking-wide">For {receipt.billingCompany || settings?.shopName || "Sri Vishnu Priya Stationary"}</p>
+                  <p className="font-bold text-blue-900 text-[10px] mb-6 tracking-wide">For {activeShop.name}</p>
                   <div className="flex justify-center mb-1 h-8">
                     {settings?.signature ? <img src={settings.signature} className="h-full mix-blend-multiply" /> : <div className="text-blue-900 opacity-30 text-lg" style={{ fontFamily: "cursive" }}>Sign</div>}
                   </div>
@@ -7035,6 +7147,14 @@ interface ReceiptSettings {
   showFooterNotes?: boolean;
 }
 
+export interface ShopProfile {
+  name: string;
+  address: string;
+  phone: string;
+  gstIn: string;
+  isDefault?: boolean;
+}
+
 interface AppSettings {
   shopName: string; gstIn: string; phone: string; address: string;
   defaultGstOn: boolean; defaultGstRate: number;
@@ -7046,6 +7166,7 @@ interface AppSettings {
   logo?: string;
   signature?: string;
   shopSubtitle?: string;
+  shops?: ShopProfile[];
   companyList?: string[];
   customerTypes?: string[];
   email?: string;
@@ -8095,12 +8216,32 @@ export default function App() {
 
   // ── Persisted settings (localStorage) ──
   const defaultSettings: AppSettings = {
-    shopName: "Vishnu Priya Stationary",
-    gstIn: "27AABCU9603R1ZX",
-    phone: "9876543210",
-    address: "Shop No. 12, MG Road, Pune - 411001",
-    defaultGstOn: true,
-    defaultGstRate: 18,
+    shopName: "Sri Vishnu Priya Fancy And General Stores",
+    gstIn: "37AFUPV5737J1ZE",
+    phone: "9885054709",
+    address: "Gollamudivari Street, Sattenapalli",
+    defaultGstOn: false,
+    defaultGstRate: 0,
+    shops: [
+      {
+        name: "Sri Vishnu Priya Fancy And General Stores",
+        address: "Gollamudivari Street, Sattenapalli",
+        phone: "9885054709",
+        gstIn: "37AFUPV5737J1ZE",
+        isDefault: true,
+      },
+      {
+        name: "THE VISHNUPRIYA COOPERATIVE CONSUMERS STORES LTD",
+        address: "Gollamudivari Street, Sattenapalli",
+        phone: "9885054709",
+        gstIn: "37AFUPV5737J2ZD",
+        isDefault: false,
+      },
+    ],
+    companyList: [
+      "Sri Vishnu Priya Fancy And General Stores",
+      "THE VISHNUPRIYA COOPERATIVE CONSUMERS STORES LTD",
+    ],
     tabPortalOptions: {
       dashboard: false, pos: false, products: true,
       inventory: true, purchases: false, customers: false,
