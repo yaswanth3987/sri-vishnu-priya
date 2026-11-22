@@ -1008,54 +1008,60 @@ app.put("/api/sales/:id", async (req, res) => {
     return res.status(400).json({ error: "Bill must contain at least one item" });
   }
 
-  // ── STEP 1: Restore old inventory (non-custom items only) ──────────────────
-  oldSale.items.forEach(item => {
-    if (item.isCustom) return; // custom items have no stock entry
-    const p = db.products.find(p => p.id === item.id);
+  // Helper to reliably find a product by ID or Name, ignoring custom items
+  const resolveProduct = (item) => {
+    if (!item) return null;
+    if (item.isCustom === true || item.category === "Custom") return null;
+    // 1. Try matching by ID (number or string)
+    let p = db.products.find(prod => String(prod.id) === String(item.id));
+    if (p) return p;
+    // 2. Try matching by trimmed case-insensitive Name
+    if (item.name) {
+      const clean = item.name.trim().toLowerCase();
+      p = db.products.find(prod => prod.name && prod.name.trim().toLowerCase() === clean);
+      if (p) return p;
+    }
+    return null;
+  };
+
+  // ── STEP 1: Restore old inventory (tracked products only) ──────────────────
+  (oldSale.items || []).forEach(item => {
+    const p = resolveProduct(item);
     if (p) {
-      p.stock += item.qty;
+      p.stock += (Number(item.qty) || 0);
       p.status = p.stock === 0 ? "out" : p.stock < 10 ? "low" : "active";
     }
   });
 
-  // ── STEP 2: Validate new items have enough stock ────────────────────────────
+  // ── STEP 2: Validate new items have enough stock (for tracked inventory) ───
   for (const item of newItems) {
-    if (item.isCustom) continue;
-    const p = db.products.find(p => p.id === item.id);
+    const p = resolveProduct(item);
     if (!p) {
-      // Rollback restored stock before returning
-      oldSale.items.forEach(oi => {
-        if (oi.isCustom) return;
-        const op = db.products.find(pp => pp.id === oi.id);
-        if (op) {
-          op.stock -= oi.qty;
-          op.status = op.stock === 0 ? "out" : op.stock < 10 ? "low" : "active";
-        }
-      });
-      return res.status(400).json({ error: `Product not found: ${item.name}` });
+      // It's a custom/untracked item or manual line item — treat as custom
+      item.isCustom = true;
+      continue;
     }
-    if (p.stock < item.qty) {
+    const neededQty = Number(item.qty) || 0;
+    if (p.stock < neededQty) {
       // Rollback restored stock before returning
-      oldSale.items.forEach(oi => {
-        if (oi.isCustom) return;
-        const op = db.products.find(pp => pp.id === oi.id);
+      (oldSale.items || []).forEach(oi => {
+        const op = resolveProduct(oi);
         if (op) {
-          op.stock -= oi.qty;
+          op.stock -= (Number(oi.qty) || 0);
           op.status = op.stock === 0 ? "out" : op.stock < 10 ? "low" : "active";
         }
       });
       return res.status(409).json({
-        error: `Insufficient stock for "${p.name}". Available: ${p.stock}, Needed: ${item.qty}`
+        error: `Insufficient stock for "${p.name}". Available: ${p.stock}, Needed: ${neededQty}`
       });
     }
   }
 
   // ── STEP 3: Deduct new inventory ────────────────────────────────────────────
   newItems.forEach(item => {
-    if (item.isCustom) return;
-    const p = db.products.find(p => p.id === item.id);
+    const p = resolveProduct(item);
     if (p) {
-      p.stock = Math.max(0, p.stock - item.qty);
+      p.stock = Math.max(0, p.stock - (Number(item.qty) || 0));
       p.status = p.stock === 0 ? "out" : p.stock < 10 ? "low" : "active";
     }
   });

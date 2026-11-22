@@ -7202,7 +7202,10 @@ function EditBillModal({
 }) {
   // ── Editable fields ──
   const [editItems, setEditItems] = useState<any[]>(() =>
-    (sale.items || []).map((i: any) => ({ ...i }))
+    (sale.items || []).map((i: any) => ({
+      ...i,
+      isCustom: i.isCustom ?? (i.category === "Custom" || !productRows.some(p => String(p.id) === String(i.id) || p.name?.toLowerCase().trim() === i.name?.toLowerCase().trim())),
+    }))
   );
   const [customer, setCustomer] = useState<string>(sale.customer || "");
   const [customerType, setCustomerType] = useState<string>(sale.customerType || "Retail Customer");
@@ -7241,9 +7244,9 @@ function EditBillModal({
   const removeItem = (idx: number) => setEditItems(prev => prev.filter((_, i) => i !== idx));
 
   const addProductToEdit = (p: any) => {
-    const existing = editItems.findIndex(i => i.id === p.id && !i.isCustom);
+    const existing = editItems.findIndex(i => (String(i.id) === String(p.id) || i.name?.toLowerCase().trim() === p.name?.toLowerCase().trim()) && !i.isCustom);
     if (existing >= 0) {
-      updateItem(existing, "qty", editItems[existing].qty + 1);
+      updateItem(existing, "qty", (Number(editItems[existing].qty) || 0) + 1);
     } else {
       setEditItems(prev => [...prev, { id: p.id, name: p.name, price: p.price, qty: 1, category: p.category, gst: p.gst ?? 0, isCustom: false }]);
     }
