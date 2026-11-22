@@ -832,6 +832,118 @@ app.post("/api/customers/:id/payment", async (req, res) => {
   res.json({ success: true, customer, receiptNumber, paymentRecord });
 });
 
+// ── Pay a specific Khata bill by its invoiceId ────────────────────────────────
+// POST /api/customers/:id/pay-bill
+// Body: { invoiceId, amount, paymentMethod, paymentDate, referenceId, notes, submissionId }
+app.post("/api/customers/:id/pay-bill", async (req, res) => {
+  const id = Number(req.params.id);
+  const {
+    invoiceId,
+    amount,
+    paymentMethod,
+    paymentDate,
+    referenceId,
+    notes,
+    submissionId,
+  } = req.body;
+
+  const customer = db.customers.find(c => c.id === id);
+  if (!customer) return res.status(404).json({ error: "Customer not found" });
+  if (!invoiceId) return res.status(400).json({ error: "invoiceId is required" });
+  if (typeof amount !== "number" || amount <= 0) return res.status(400).json({ error: "Invalid payment amount" });
+
+  // ── Idempotency ──────────────────────────────────────────────────────────────
+  if (submissionId) {
+    const alreadyExists = (customer.khata || []).some(k => k.submissionId === submissionId);
+    if (alreadyExists) return res.status(409).json({ error: "Duplicate payment submission", customer });
+  }
+
+  // ── Find the Khata bill entry ────────────────────────────────────────────────
+  if (!customer.khata) customer.khata = [];
+  const billEntry = customer.khata.find(k => k.id === invoiceId && k.type === "credit");
+  if (!billEntry) return res.status(404).json({ error: `Khata bill '${invoiceId}' not found` });
+
+  // ── Reject if already closed ─────────────────────────────────────────────────
+  if (billEntry.status === "closed") {
+    return res.status(400).json({ error: "This bill is already closed/paid" });
+  }
+
+  // ── Compute outstanding for THIS bill ────────────────────────────────────────
+  const billOriginalAmount = Math.round((billEntry.originalAmount ?? billEntry.amount) * 100) / 100;
+  const alreadyPaid = Math.round((billEntry.paidAmount || 0) * 100) / 100;
+  const outstanding = Math.round((billOriginalAmount - alreadyPaid) * 100) / 100;
+
+  if (outstanding <= 0) {
+    return res.status(400).json({ error: "This bill has no outstanding balance" });
+  }
+
+  const effectivePayment = Math.min(amount, outstanding);    // cap at outstanding
+  const newPaid = Math.round((alreadyPaid + effectivePayment) * 100) / 100;
+  const newBillOutstanding = Math.round((billOriginalAmount - newPaid) * 100) / 100;
+  const isClosed = newBillOutstanding <= 0;
+
+  // ── Update the bill entry in-place ─────────────────────────────────────────
+  if (!billEntry.originalAmount) billEntry.originalAmount = billEntry.amount;
+  billEntry.paidAmount = newPaid;
+  billEntry.outstandingAmount = newBillOutstanding;
+  billEntry.status = isClosed ? "closed" : "pending";
+
+  // ── Recompute total dueAmount from all pending bills ─────────────────────────
+  const totalDue = customer.khata
+    .filter(k => k.type === "credit" && k.status !== "closed")
+    .reduce((sum, k) => {
+      const orig = k.originalAmount ?? k.amount ?? 0;
+      const paid = k.paidAmount || 0;
+      return sum + Math.max(0, orig - paid);
+    }, 0);
+  customer.dueAmount = Math.round(totalDue * 100) / 100;
+
+  // ── Generate receipt number ───────────────────────────────────────────────────
+  if (typeof db.paymentReceiptCounter !== "number") db.paymentReceiptCounter = 0;
+  db.paymentReceiptCounter += 1;
+  const receiptNumber = `PR-${String(db.paymentReceiptCounter).padStart(4, "0")}`;
+
+  // ── Use provided payment date ─────────────────────────────────────────────────
+  const effectiveDate = (paymentDate && /^\d{4}-\d{2}-\d{2}$/.test(paymentDate))
+    ? paymentDate
+    : getBusinessDate();
+  const displayDate = new Date(effectiveDate + "T00:00:00").toLocaleDateString("en-GB", {
+    day: "2-digit", month: "short", year: "numeric"
+  });
+
+  // ── Add payment record to khata ledger ────────────────────────────────────────
+  const paymentRecord = {
+    id: receiptNumber,
+    receiptNumber,
+    date: displayDate,
+    businessDate: effectiveDate,
+    type: "payment",
+    amount: Math.round(effectivePayment * 100) / 100,
+    balance: customer.dueAmount,
+    previousBalance: Math.round((customer.dueAmount + effectivePayment) * 100) / 100,
+    note: notes || `Payment for ${invoiceId}`,
+    paymentMethod: paymentMethod || "Cash",
+    referenceId: referenceId || "",
+    invoiceId,
+    billClosed: isClosed,
+    createdAt: new Date().toISOString(),
+    submissionId: submissionId || null,
+  };
+  customer.khata.unshift(paymentRecord);
+
+  await persistDb();
+  console.log(`[BillPayment] ${receiptNumber}: ₹${effectivePayment} for ${invoiceId} from ${customer.name} — Bill ${isClosed ? "CLOSED" : "PARTIAL"}`);
+  res.json({
+    success: true,
+    customer,
+    receiptNumber,
+    paymentRecord,
+    billClosed: isClosed,
+    billOutstanding: newBillOutstanding,
+    totalDue: customer.dueAmount,
+  });
+});
+
 // ── Purchases ─────────────────────────────────────────────────────────────────
 app.get("/api/purchases", (req, res) => {
   res.json({ purchases: db.purchases });
@@ -967,8 +1079,14 @@ app.post("/api/sales", async (req, res) => {
           businessDate: effectiveBillDate,
           type: "credit",
           amount: Math.round(total * 100) / 100,
+          originalAmount: Math.round(total * 100) / 100,
+          paidAmount: 0,
+          outstandingAmount: Math.round(total * 100) / 100,
+          status: "pending",
           balance: newDue,
           note: `Bill #${nextBillNumber || sale.id}`,
+          saleId: sale.id,
+          billNumber: nextBillNumber || sale.id,
           createdAt: new Date().toISOString(),
        });
     }

@@ -66,15 +66,21 @@ function toSupabaseCustomer(c) {
 function toSupabaseSale(s) {
   return {
     id: s.id,
+    bill_number: s.billNumber ?? s.bill_number ?? s.id,
+    bill_date: s.billDate || s.bill_date || (s.createdAt ? s.createdAt.slice(0, 10) : new Date().toISOString().slice(0, 10)),
+    bill_type: s.billType || s.bill_type || "Cash Bill",
     customer: s.customer || "Retail Customer",
     customer_type: s.customerType || s.customer_type || "Retail Customer",
+    customer_company: s.customerCompany || s.customer_company || "",
+    billing_company: s.billingCompany || s.billing_company || "",
     items: Array.isArray(s.items) ? s.items : [],
     total: Number(s.total) || 0,
     subtotal: Number(s.subtotal) || 0,
     discount: Number(s.discount) || 0,
-    gst_total: Number(s.tax ?? s.gst_total) || 0,
+    tax: Number(s.tax ?? s.gst_total) || 0,
     payment_method: s.paymentMethod || s.payment_method || "Cash",
     created_at: s.createdAt || s.created_at || new Date().toISOString(),
+    updated_at: s.updatedAt || new Date().toISOString(),
   };
 }
 
@@ -131,18 +137,22 @@ export async function pullFullDbFromSupabase() {
 
     const sales = (salesRes.data || []).map(s => ({
       id: s.id,
-      billNumber: s.id,
-      billDate: s.created_at ? s.created_at.slice(0, 10) : new Date().toISOString().slice(0, 10),
+      billNumber: s.bill_number ?? s.id,
+      billDate: s.bill_date || (s.created_at ? s.created_at.slice(0, 10) : new Date().toISOString().slice(0, 10)),
       createdAt: s.created_at || new Date().toISOString(),
+      updatedAt: s.updated_at || undefined,
       customer: s.customer || "Walk-in",
       customerType: s.customer_type || "Retail Customer",
+      customerCompany: s.customer_company || "",
+      billingCompany: s.billing_company || "",
       items: Array.isArray(s.items) ? s.items : [],
       total: Number(s.total) || 0,
       subtotal: Number(s.subtotal) || 0,
-      tax: Number(s.gst_total ?? s.tax) || 0,
+      tax: Number(s.tax ?? s.gst_total) || 0,
+      discount: Number(s.discount) || 0,
       paymentMethod: s.payment_method || "Cash",
-      billType: "Tax Invoice",
-      status: "active",
+      billType: s.bill_type || "Cash Bill",
+      status: s.status || "active",
     }));
 
     const purchases = (purRes.data || []).map(p => ({

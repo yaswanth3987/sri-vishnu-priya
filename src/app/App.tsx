@@ -65,6 +65,13 @@ interface KhataRecord {
   balance: number;
   note?: string;
   invoiceId?: string;
+  // Bill-level tracking fields
+  originalAmount?: number;
+  paidAmount?: number;
+  outstandingAmount?: number;
+  status?: "pending" | "closed";
+  saleId?: number;
+  billNumber?: number;
   // Payment-specific fields (populated for type === "payment")
   receiptNumber?: string;
   paymentMethod?: string;
@@ -1597,6 +1604,40 @@ function POSScreen({
 
   const removeItem = (id: number) => setCart(prev => prev.filter(c => c.id !== id));
 
+  // Reset all temporary transaction/cart frontend state for a fresh new bill
+  const resetTransactionState = () => {
+    setCart([]);
+    setDiscount(0);
+    setPayMethod("Cash");
+    setCustomer("");
+    setCustomerType("Retail Customer");
+    setBillingCompany("");
+    setCustomerCompany("");
+    setBillType("Cash Bill");
+    setPaidAmount("");
+    setSearch("");
+    setQuickName("");
+    setQuickPrice("");
+    setSaveToInventory(false);
+    setShowQuickSuggestions(false);
+    setCustomerSearch("");
+    setCustomerTypeFilter("All");
+    setShowNewCustomerForm(false);
+    setNewCustName("");
+    setNewCustPhone("");
+    setNewCustGst("");
+    setNewCustCompany("");
+    setShowCustomForm(false);
+    setCustomName("");
+    setCustomPrice("");
+    setCustomQty("1");
+    setCustomNotes("");
+    setShowCheckoutModal(false);
+    setCalcOpen(false);
+    setCalcExpr("");
+    setCalcResult(null);
+  };
+
   // GST-EXCLUSIVE: GST is added on top of the selling price.
   // Grand Total = Subtotal - Discount + Tax
   const subtotal = cart.reduce((s, c) => s + c.price * c.qty, 0);
@@ -2356,7 +2397,7 @@ function POSScreen({
                 setIsPrinting(false);
 
                 await onCompleteSale({ items: cart, paymentMethod: payMethod, customer: customer || customerType, customerType, customerCompany, billingCompany, subtotal, tax, total, billType });
-                setShowCheckoutModal(false);
+                resetTransactionState();
               }} className="px-8 py-3 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-all shadow-md flex items-center gap-2">
                 <CheckCircle className="w-5 h-5" /> Complete Payment
               </button>
@@ -3883,6 +3924,8 @@ function KhataPaymentReceiptModal({
 }
 
 // ─── Khata Payment Modal Component ────────────────────────────────────────────
+// Bill-level payment: select customer → see pending bills → select bill →
+// enter payment amount/date/mode → close bill or keep partial.
 function KhataPaymentModal({
   customers,
   initialCustomer,
@@ -3896,99 +3939,128 @@ function KhataPaymentModal({
   onClose: () => void;
   onRecordPayment: (id: number, paymentData: any) => Promise<any>;
 }) {
+  // ── Step management ─────────────────────────────────────────────────────────
+  // step 1: select customer, step 2: select bill, step 3: enter payment
+  const [step, setStep] = useState<1 | 2 | 3>(initialCustomer ? 1 : 1);
+
+  // ── Customer selection ───────────────────────────────────────────────────────
   const [selectedCustId, setSelectedCustId] = useState<number | string>(
     initialCustomer ? initialCustomer.id : ""
   );
   const [searchCust, setSearchCust] = useState("");
+
+  // ── Bill selection ───────────────────────────────────────────────────────────
+  const [selectedBillId, setSelectedBillId] = useState<string | null>(null);
+
+  // ── Payment form ─────────────────────────────────────────────────────────────
   const [amount, setAmount] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("Cash");
+  const [paymentDate, setPaymentDate] = useState(businessDate);
   const [referenceId, setReferenceId] = useState("");
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
-  const [showOverpaymentWarning, setShowOverpaymentWarning] = useState(false);
 
-  // Success view state
+  // ── Success ──────────────────────────────────────────────────────────────────
   const [successData, setSuccessData] = useState<{
     customer: Customer;
     amount: number;
-    remaining: number;
     receiptNumber: string;
-    paymentRecord: any;
+    billClosed: boolean;
+    billOutstanding: number;
+    totalDue: number;
+    invoiceId: string;
   } | null>(null);
-
   const [showReceipt, setShowReceipt] = useState(false);
 
-  const selectedCustomer = useMemo(() => {
-    return customers.find(c => String(c.id) === String(selectedCustId)) || null;
-  }, [customers, selectedCustId]);
+  // ── Derived: selected customer ───────────────────────────────────────────────
+  const selectedCustomer = useMemo(
+    () => customers.find(c => String(c.id) === String(selectedCustId)) || null,
+    [customers, selectedCustId]
+  );
 
   const filteredCustomerList = useMemo(() => {
     if (!searchCust.trim()) return customers;
     const q = searchCust.toLowerCase();
-    return customers.filter(
-      c => c.name.toLowerCase().includes(q) || c.phone.includes(q)
-    );
+    return customers.filter(c => c.name.toLowerCase().includes(q) || c.phone.includes(q));
   }, [customers, searchCust]);
 
-  const outstanding = selectedCustomer?.dueAmount || 0;
+  // ── Derived: pending Khata bills for selected customer ──────────────────────
+  const pendingBills = useMemo(() => {
+    if (!selectedCustomer) return [];
+    return (selectedCustomer.khata || []).filter(k => {
+      if (k.type !== "credit") return false;
+      if (k.status === "closed") return false;
+      const orig = k.originalAmount ?? k.amount ?? 0;
+      const paid = k.paidAmount || 0;
+      return orig - paid > 0;
+    });
+  }, [selectedCustomer]);
+
+  // ── Derived: selected bill ───────────────────────────────────────────────────
+  const selectedBill = useMemo(
+    () => pendingBills.find(b => b.id === selectedBillId) || null,
+    [pendingBills, selectedBillId]
+  );
+
+  const billOriginal = selectedBill ? (selectedBill.originalAmount ?? selectedBill.amount ?? 0) : 0;
+  const billPaid = selectedBill ? (selectedBill.paidAmount || 0) : 0;
+  const billOutstanding = Math.max(0, Math.round((billOriginal - billPaid) * 100) / 100);
+
   const numericAmount = Number(amount) || 0;
-  const overpaymentExcess = Math.max(0, numericAmount - outstanding);
+  const isFullPayment = numericAmount >= billOutstanding && billOutstanding > 0;
 
+  const fmtINR = (n: number) =>
+    `₹${n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+  const formatDate = (d: string) => {
+    try {
+      return new Date(d + "T00:00:00").toLocaleDateString("en-GB", {
+        day: "2-digit", month: "short", year: "numeric",
+      });
+    } catch { return d; }
+  };
+
+  // ── Handle payment submit ────────────────────────────────────────────────────
   const handleConfirm = async () => {
-    if (!selectedCustomer) {
-      setErrorMsg("Please select a Khata customer.");
-      return;
-    }
-    if (numericAmount <= 0) {
-      setErrorMsg("Please enter a valid amount greater than ₹0.");
-      return;
-    }
-
-    // Check overpayment confirmation
-    if (numericAmount > outstanding && !showOverpaymentWarning) {
-      setShowOverpaymentWarning(true);
-      return;
-    }
+    if (!selectedCustomer) { setErrorMsg("Please select a customer."); return; }
+    if (!selectedBill) { setErrorMsg("Please select a bill."); return; }
+    if (numericAmount <= 0) { setErrorMsg("Please enter a valid amount."); return; }
+    if (numericAmount > billOutstanding) { setErrorMsg(`Amount cannot exceed outstanding ₹${billOutstanding.toFixed(2)}.`); return; }
 
     setErrorMsg("");
     setSubmitting(true);
-
     try {
       const submissionId = `SUB-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
-      const result = await onRecordPayment(selectedCustomer.id, {
-        amount: numericAmount,
-        paymentMethod,
-        businessDate,
-        referenceId: referenceId.trim(),
-        notes: notes.trim(),
-        submissionId,
-      });
-
-      const updatedCust = result?.customer || {
-        ...selectedCustomer,
-        dueAmount: Math.max(0, outstanding - numericAmount),
-      };
-
-      setSuccessData({
-        customer: updatedCust,
-        amount: numericAmount,
-        remaining: updatedCust.dueAmount || 0,
-        receiptNumber: result?.receiptNumber || result?.paymentRecord?.receiptNumber || "PR-REC",
-        paymentRecord: result?.paymentRecord || {
-          receiptNumber: result?.receiptNumber || "PR-REC",
-          date: new Date(businessDate + "T00:00:00").toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }),
-          customerName: updatedCust.name,
-          customerType: updatedCust.type,
-          customerPhone: updatedCust.phone,
-          customerCompany: updatedCust.company,
-          previousBalance: outstanding,
-          amountReceived: numericAmount,
-          remainingBalance: updatedCust.dueAmount || 0,
+      // Use the new bill-level payment API
+      const res = await fetch(`/api/customers/${selectedCustomer.id}/pay-bill`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          invoiceId: selectedBill.id,
+          amount: numericAmount,
           paymentMethod,
-          referenceId,
-          note: notes,
-        },
+          paymentDate,
+          referenceId: referenceId.trim(),
+          notes: notes.trim(),
+          submissionId,
+        }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || `Server error ${res.status}`);
+      }
+      const result = await res.json();
+      // Also call onRecordPayment so the parent refreshes its customer list
+      await onRecordPayment(selectedCustomer.id, { _refresh: true });
+      setSuccessData({
+        customer: result.customer || selectedCustomer,
+        amount: numericAmount,
+        receiptNumber: result.receiptNumber || "PR-???",
+        billClosed: result.billClosed ?? isFullPayment,
+        billOutstanding: result.billOutstanding ?? Math.max(0, billOutstanding - numericAmount),
+        totalDue: result.totalDue ?? 0,
+        invoiceId: selectedBill.id,
       });
     } catch (err: any) {
       setErrorMsg(err.message || "Failed to record payment. Please try again.");
@@ -3997,31 +4069,21 @@ function KhataPaymentModal({
     }
   };
 
-  const businessDateDisplay = useMemo(() => {
-    try {
-      return new Date(businessDate + "T00:00:00").toLocaleDateString("en-GB", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-      });
-    } catch {
-      return businessDate;
-    }
-  }, [businessDate]);
-
+  // ── Show receipt after success ───────────────────────────────────────────────
   if (showReceipt && successData) {
+    const prevBal = billOutstanding;
     return (
       <KhataPaymentReceiptModal
         receipt={{
           receiptNumber: successData.receiptNumber,
-          date: businessDateDisplay,
+          date: formatDate(paymentDate),
           customerName: successData.customer.name,
           customerType: successData.customer.type,
           customerPhone: successData.customer.phone,
           customerCompany: successData.customer.company,
-          previousBalance: successData.customer.dueAmount! + successData.amount,
+          previousBalance: prevBal,
           amountReceived: successData.amount,
-          remainingBalance: successData.remaining,
+          remainingBalance: successData.billOutstanding,
           paymentMethod,
           referenceId,
           note: notes,
@@ -4034,7 +4096,8 @@ function KhataPaymentModal({
 
   return (
     <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[60] p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-gray-200">
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden border border-gray-200">
+
         {/* Header */}
         <div className="bg-gradient-to-r from-emerald-700 to-teal-800 text-white p-5 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
@@ -4042,8 +4105,12 @@ function KhataPaymentModal({
               <CreditCard className="w-5 h-5 text-emerald-200" />
             </div>
             <div>
-              <h2 className="font-bold text-base leading-snug">Khata Payment Received</h2>
-              <p className="text-xs text-emerald-200 font-medium">Record money received against Khata balance</p>
+              <h2 className="font-bold text-base leading-snug">Khata Payment</h2>
+              <p className="text-xs text-emerald-200 font-medium">
+                {!successData
+                  ? "Select bill → Enter payment → Close or partial"
+                  : "Payment recorded successfully"}
+              </p>
             </div>
           </div>
           <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-white/10 text-emerald-200 hover:text-white transition-colors">
@@ -4051,37 +4118,45 @@ function KhataPaymentModal({
           </button>
         </div>
 
-        {/* Success View */}
+        {/* ── SUCCESS VIEW ─────────────────────────────────────────────────────── */}
         {successData ? (
           <div className="p-6 text-center space-y-5">
             <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-inner">
               <CheckCircle className="w-8 h-8" />
             </div>
-
             <div>
               <span className="text-xs font-mono font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">
                 Receipt #{successData.receiptNumber}
               </span>
               <h3 className="text-lg font-bold text-gray-900 mt-2">
-                Payment of ₹{successData.amount.toLocaleString("en-IN")} Received!
+                {fmtINR(successData.amount)} Received!
               </h3>
               <p className="text-sm text-gray-600 mt-1">
-                Recorded for <strong>{successData.customer.name}</strong>
+                {successData.billClosed ? (
+                  <span className="font-semibold text-emerald-700">✅ {successData.invoiceId} — CLOSED</span>
+                ) : (
+                  <span className="font-semibold text-amber-700">⏳ {successData.invoiceId} — Partial payment recorded</span>
+                )}
               </p>
             </div>
 
-            <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 flex justify-between items-center text-left">
-              <div>
-                <p className="text-xs text-gray-500 font-medium">Previous Balance</p>
-                <p className="text-sm font-semibold text-gray-800 font-mono">
-                  ₹{(successData.remaining + successData.amount).toLocaleString("en-IN")}
-                </p>
+            <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 text-left space-y-2 text-sm">
+              <div className="flex justify-between">
+                <span className="text-gray-500">Customer</span>
+                <span className="font-semibold">{successData.customer.name}</span>
               </div>
-              <div className="text-right">
-                <p className="text-xs text-gray-500 font-medium">Remaining Outstanding</p>
-                <p className={`text-lg font-black font-mono ${successData.remaining > 0 ? "text-amber-600" : "text-emerald-600"}`}>
-                  ₹{successData.remaining.toLocaleString("en-IN")}
-                </p>
+              <div className="flex justify-between">
+                <span className="text-gray-500">Bill Outstanding</span>
+                <span className={`font-bold font-mono ${successData.billClosed ? "text-emerald-600" : "text-amber-600"}`}>
+                  {fmtINR(successData.billOutstanding)}
+                  {successData.billClosed ? " (PAID)" : " remaining"}
+                </span>
+              </div>
+              <div className="flex justify-between border-t pt-2">
+                <span className="text-gray-500">Total Due (All Bills)</span>
+                <span className="font-black font-mono text-base text-gray-900">
+                  {fmtINR(successData.totalDue)}
+                </span>
               </div>
             </div>
 
@@ -4100,28 +4175,24 @@ function KhataPaymentModal({
               </button>
             </div>
           </div>
+
         ) : (
-          /* Form View */
-          <div className="p-6 space-y-4">
-            {/* Customer Selection */}
+          <div className="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+
+            {/* ── SECTION 1: Customer ─────────────────────────────────────────── */}
             <div>
               <label className="block text-xs font-bold text-gray-700 mb-1.5">
-                Select Customer / Khata Account *
+                1 · Select Customer
               </label>
-
               {initialCustomer ? (
-                <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 flex justify-between items-center">
+                <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex justify-between items-center">
                   <div>
                     <p className="font-bold text-sm text-emerald-950">{initialCustomer.name}</p>
-                    <p className="text-xs text-emerald-700 font-medium">
-                      {initialCustomer.type || "Retail"} {initialCustomer.phone ? `• Ph: ${initialCustomer.phone}` : ""}
-                    </p>
+                    <p className="text-xs text-emerald-700">{initialCustomer.type} {initialCustomer.phone ? `• ${initialCustomer.phone}` : ""}</p>
                   </div>
                   <div className="text-right">
-                    <p className="text-[10px] text-emerald-700 uppercase font-bold tracking-wider">Outstanding</p>
-                    <p className="text-base font-black text-emerald-900 font-mono">
-                      ₹{(initialCustomer.dueAmount || 0).toLocaleString("en-IN")}
-                    </p>
+                    <p className="text-[10px] text-emerald-700 uppercase font-bold">Total Outstanding</p>
+                    <p className="text-base font-black text-emerald-900 font-mono">{fmtINR(initialCustomer.dueAmount || 0)}</p>
                   </div>
                 </div>
               ) : (
@@ -4138,16 +4209,13 @@ function KhataPaymentModal({
                   </div>
                   <select
                     value={selectedCustId}
-                    onChange={e => {
-                      setSelectedCustId(e.target.value);
-                      setShowOverpaymentWarning(false);
-                    }}
+                    onChange={e => { setSelectedCustId(e.target.value); setSelectedBillId(null); setAmount(""); }}
                     className="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-lg font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-gray-50"
                   >
-                    <option value="">-- Choose Customer --</option>
+                    <option value="">— Choose Customer —</option>
                     {filteredCustomerList.map(c => (
                       <option key={c.id} value={c.id}>
-                        {c.name} {c.phone ? `(${c.phone})` : ""} — Due: ₹{(c.dueAmount || 0).toLocaleString("en-IN")}
+                        {c.name} {c.phone ? `(${c.phone})` : ""} — Due: {fmtINR(c.dueAmount || 0)}
                       </option>
                     ))}
                   </select>
@@ -4155,124 +4223,180 @@ function KhataPaymentModal({
               )}
             </div>
 
-            {/* Outstanding Summary Badge if selected */}
-            {selectedCustomer && !initialCustomer && (
-              <div className="bg-slate-900 text-white rounded-xl p-3 flex justify-between items-center text-xs">
-                <div>
-                  <p className="text-slate-400 font-medium">Selected Khata</p>
-                  <p className="font-bold text-white text-sm">{selectedCustomer.name}</p>
-                </div>
-                <div className="text-right">
-                  <p className="text-slate-400 font-medium">Outstanding Balance</p>
-                  <p className="font-mono text-base font-black text-amber-400">
-                    ₹{(selectedCustomer.dueAmount || 0).toLocaleString("en-IN")}
-                  </p>
-                </div>
+            {/* ── SECTION 2: Pending Bills ────────────────────────────────────── */}
+            {selectedCustomer && (
+              <div>
+                <label className="block text-xs font-bold text-gray-700 mb-2">
+                  2 · Select Pending Bill ({pendingBills.length} pending)
+                </label>
+                {pendingBills.length === 0 ? (
+                  <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-center text-sm text-emerald-800 font-semibold">
+                    ✅ No pending Khata bills for {selectedCustomer.name}
+                  </div>
+                ) : (
+                  <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
+                    {pendingBills.map(bill => {
+                      const orig = bill.originalAmount ?? bill.amount ?? 0;
+                      const paid = bill.paidAmount || 0;
+                      const outstanding = Math.max(0, orig - paid);
+                      const isSelected = selectedBillId === bill.id;
+                      return (
+                        <button
+                          key={bill.id}
+                          type="button"
+                          onClick={() => { setSelectedBillId(bill.id); setAmount(outstanding.toFixed(2)); }}
+                          className={`w-full text-left p-3 rounded-xl border-2 transition-all ${
+                            isSelected
+                              ? "border-emerald-500 bg-emerald-50 shadow-sm"
+                              : "border-gray-200 bg-white hover:border-emerald-300 hover:bg-gray-50"
+                          }`}
+                        >
+                          <div className="flex justify-between items-start">
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="font-bold text-xs font-mono text-gray-900">{bill.id}</span>
+                                {bill.billNumber && (
+                                  <span className="text-[10px] bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded font-bold">
+                                    Bill #{bill.billNumber}
+                                  </span>
+                                )}
+                                <span className={`text-[10px] px-1.5 py-0.5 rounded font-bold ${
+                                  isSelected ? "bg-emerald-200 text-emerald-800" : "bg-amber-100 text-amber-800"
+                                }`}>
+                                  {isSelected ? "Selected" : "Pending"}
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-gray-500 mt-0.5">{bill.date}</p>
+                              {paid > 0 && (
+                                <p className="text-[11px] text-emerald-700 mt-0.5">Paid: {fmtINR(paid)} · Balance: {fmtINR(outstanding)}</p>
+                              )}
+                            </div>
+                            <div className="text-right flex-shrink-0 ml-3">
+                              <p className="text-[10px] text-gray-500">Outstanding</p>
+                              <p className="font-black text-base text-gray-900 font-mono">{fmtINR(outstanding)}</p>
+                              {paid > 0 && <p className="text-[10px] text-gray-400">of {fmtINR(orig)}</p>}
+                            </div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             )}
 
-            {/* Active Business Date Notice */}
-            <div className="flex items-center justify-between text-xs bg-blue-50 border border-blue-200 rounded-lg px-3 py-2 text-blue-900">
-              <span className="font-medium text-blue-700">Active Business Date:</span>
-              <span className="font-bold font-mono text-blue-950 bg-white px-2 py-0.5 rounded border border-blue-200">
-                {businessDateDisplay}
-              </span>
-            </div>
-
-            {/* Amount Received Input */}
-            <div>
-              <label className="block text-xs font-bold text-gray-700 mb-1">
-                Amount Received (₹) *
-              </label>
-              <div className="relative">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-gray-500 text-sm">₹</span>
-                <input
-                  type="number"
-                  min="1"
-                  step="any"
-                  value={amount}
-                  onChange={e => {
-                    setAmount(e.target.value);
-                    setShowOverpaymentWarning(false);
-                  }}
-                  className="w-full pl-8 pr-3.5 py-2.5 text-base font-mono font-bold border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none"
-                  placeholder="0"
-                  autoFocus
-                />
-              </div>
-            </div>
-
-            {/* Overpayment Warning */}
-            {showOverpaymentWarning && (
-              <div className="bg-amber-50 border border-amber-300 rounded-xl p-3.5 text-xs text-amber-900 space-y-2">
-                <div className="flex items-start gap-2">
-                  <AlertTriangle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
+            {/* ── SECTION 3: Payment Details ──────────────────────────────────── */}
+            {selectedBill && (
+              <>
+                {/* Bill summary bar */}
+                <div className="bg-slate-900 text-white rounded-xl p-3 flex justify-between items-center text-xs">
                   <div>
-                    <p className="font-bold">Payment exceeds outstanding balance</p>
-                    <p className="text-amber-800 mt-0.5">
-                      Outstanding: <strong>₹{outstanding.toLocaleString("en-IN")}</strong> | Entered: <strong>₹{numericAmount.toLocaleString("en-IN")}</strong>
-                    </p>
-                    <p className="font-semibold text-amber-900 mt-1">
-                      Payment exceeds by ₹{overpaymentExcess.toLocaleString("en-IN")}. Continue with this settlement?
-                    </p>
+                    <p className="text-slate-400">Selected: <span className="font-bold text-white font-mono">{selectedBill.id}</span></p>
+                    <p className="text-slate-300">Outstanding: <span className="font-mono font-bold text-amber-400">{fmtINR(billOutstanding)}</span></p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-slate-400 text-[10px] uppercase">Bill Date</p>
+                    <p className="font-semibold">{selectedBill.date}</p>
                   </div>
                 </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">3 · Payment Amount (₹) *</label>
+                  <div className="relative">
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-gray-500">₹</span>
+                    <input
+                      type="number"
+                      min="1"
+                      max={billOutstanding}
+                      step="any"
+                      value={amount}
+                      onChange={e => setAmount(e.target.value)}
+                      className="w-full pl-8 pr-3.5 py-2.5 text-base font-mono font-bold border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                      placeholder="0"
+                      autoFocus
+                    />
+                  </div>
+                  {numericAmount > 0 && numericAmount <= billOutstanding && (
+                    <p className={`text-xs mt-1 font-semibold ${isFullPayment ? "text-emerald-700" : "text-amber-700"}`}>
+                      {isFullPayment
+                        ? `✅ Full payment — Bill ${selectedBill.id} will be CLOSED`
+                        : `⏳ Partial — Bill remains pending with ${fmtINR(billOutstanding - numericAmount)} balance`}
+                    </p>
+                  )}
+                </div>
+
+                {/* Payment Date */}
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Payment Date *</label>
+                  <input
+                    type="date"
+                    value={paymentDate}
+                    onChange={e => setPaymentDate(e.target.value)}
+                    className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                  />
+                </div>
+
+                {/* Payment Method */}
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1.5">Payment Mode *</label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {["Cash", "UPI", "Card", "Bank Transfer", "Cheque", "Other"].map(m => (
+                      <button
+                        key={m}
+                        type="button"
+                        onClick={() => setPaymentMethod(m)}
+                        className={`py-2 px-2 text-xs font-bold rounded-lg border transition-all text-center ${
+                          paymentMethod === m
+                            ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
+                            : "bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100"
+                        }`}
+                      >
+                        {m}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Reference */}
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">
+                    Reference / Txn ID <span className="text-gray-400 font-normal">(Optional)</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={referenceId}
+                    onChange={e => setReferenceId(e.target.value)}
+                    placeholder="e.g. UPI Ref / Bank Txn No"
+                    className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                  />
+                </div>
+
+                {/* Notes */}
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">
+                    Notes <span className="text-gray-400 font-normal">(Optional)</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={notes}
+                    onChange={e => setNotes(e.target.value)}
+                    placeholder="e.g. Received from customer"
+                    className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                  />
+                </div>
+              </>
+            )}
+
+            {/* ── Error ───────────────────────────────────────────────────────── */}
+            {errorMsg && (
+              <div className="bg-red-50 border border-red-300 rounded-xl p-3 text-xs text-red-800 font-medium flex items-start gap-2">
+                <AlertTriangle className="w-4 h-4 flex-shrink-0 mt-0.5 text-red-500" />
+                {errorMsg}
               </div>
             )}
 
-            {/* Payment Method */}
-            <div>
-              <label className="block text-xs font-bold text-gray-700 mb-1.5">
-                Payment Method *
-              </label>
-              <div className="grid grid-cols-3 gap-2">
-                {["Cash", "UPI", "Card", "Bank Transfer", "Cheque", "Other"].map(m => (
-                  <button
-                    key={m}
-                    type="button"
-                    onClick={() => setPaymentMethod(m)}
-                    className={`py-2 px-2 text-xs font-bold rounded-lg border transition-all text-center ${
-                      paymentMethod === m
-                        ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
-                        : "bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100"
-                    }`}
-                  >
-                    {m}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Reference / Txn ID */}
-            <div>
-              <label className="block text-xs font-bold text-gray-700 mb-1">
-                Reference / Transaction ID <span className="text-gray-400 font-normal">(Optional)</span>
-              </label>
-              <input
-                type="text"
-                value={referenceId}
-                onChange={e => setReferenceId(e.target.value)}
-                placeholder="e.g. UPI Ref / Bank Txn No"
-                className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none"
-              />
-            </div>
-
-            {/* Notes */}
-            <div>
-              <label className="block text-xs font-bold text-gray-700 mb-1">
-                Notes <span className="text-gray-400 font-normal">(Optional)</span>
-              </label>
-              <input
-                type="text"
-                value={notes}
-                onChange={e => setNotes(e.target.value)}
-                placeholder="e.g. Handed to Admin"
-                className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none"
-              />
-            </div>
-
-            {/* Actions */}
-            <div className="flex gap-3 pt-3 border-t border-gray-100">
+            {/* ── Actions ─────────────────────────────────────────────────────── */}
+            <div className="flex gap-3 pt-2 border-t border-gray-100">
               <button
                 type="button"
                 onClick={onClose}
@@ -4284,20 +4408,19 @@ function KhataPaymentModal({
               <button
                 type="button"
                 onClick={handleConfirm}
-                disabled={!selectedCustomer || numericAmount <= 0 || submitting}
+                disabled={!selectedCustomer || !selectedBill || numericAmount <= 0 || numericAmount > billOutstanding || submitting}
                 className="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors disabled:opacity-50 shadow-sm flex items-center justify-center gap-2"
               >
                 {submitting ? (
-                  <>
-                    <Loader className="w-4 h-4 animate-spin" /> Processing...
-                  </>
-                ) : showOverpaymentWarning ? (
-                  "Confirm & Proceed"
+                  <><Loader className="w-4 h-4 animate-spin" /> Processing...</>
+                ) : isFullPayment ? (
+                  "Receive & Close Bill"
                 ) : (
-                  "Confirm Payment"
+                  "Receive Payment"
                 )}
               </button>
             </div>
+
           </div>
         )}
       </div>
@@ -5797,6 +5920,16 @@ function CustomersScreen({
             setPaymentTargetCustomer(null);
           }}
           onRecordPayment={async (id, paymentData) => {
+            // _refresh: true means the new pay-bill API already handled the payment;
+            // just refresh the customer list and return.
+            if (paymentData?._refresh) {
+              await refreshDataset();
+              if (selectedKhata && selectedKhata.id === id) {
+                const updatedCust = customers.find(c => c.id === id);
+                if (updatedCust) setSelectedKhata(updatedCust);
+              }
+              return {};
+            }
             const res = await onRecordPayment(id, paymentData);
             await refreshDataset();
             if (selectedKhata && selectedKhata.id === id) {
@@ -7212,7 +7345,7 @@ function EditBillModal({
   const [customerCompany, setCustomerCompany] = useState<string>(sale.customerCompany || "");
   const [billingCompany, setBillingCompany] = useState<string>(sale.billingCompany || "");
   const [paymentMethod, setPaymentMethod] = useState<string>(sale.paymentMethod || "Cash");
-  const [billType, setBillType] = useState<string>(sale.billType || "Tax Invoice");
+  const [billType, setBillType] = useState<string>(sale.billType === "Quotation" ? "Quotation" : "Cash Bill");
   const [editReason, setEditReason] = useState("");
 
   // ── Product search for adding items ──
@@ -7265,7 +7398,11 @@ function EditBillModal({
   const filteredProducts = useMemo(() => {
     if (!addSearch.trim()) return [];
     const s = addSearch.toLowerCase();
-    return productRows.filter(p => p.name.toLowerCase().includes(s)).slice(0, 8);
+    return productRows.filter(p =>
+      p.name.toLowerCase().includes(s) ||
+      (p.barcode && String(p.barcode).toLowerCase().includes(s)) ||
+      (p.category && p.category.toLowerCase().includes(s))
+    ).slice(0, 8);
   }, [addSearch, productRows]);
 
   // ── Save ──
@@ -7559,7 +7696,7 @@ function EditBillModal({
                   value={billType} onChange={e => setBillType(e.target.value)}
                   className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
-                  {["Tax Invoice","Cash Bill","Retail Invoice","Quotation","Proforma Invoice","Delivery Challan"].map(t => (
+                  {["Cash Bill","Quotation"].map(t => (
                     <option key={t} value={t}>{t}</option>
                   ))}
                 </select>
@@ -7692,7 +7829,9 @@ function BillHistoryScreen({ sales, onViewReceipt, onDeleteBill, onEditBill, bus
 
   const displayList = filteredSales.filter(s =>
     String(s.id).includes(search) ||
-    (s.customer && s.customer.toLowerCase().includes(search.toLowerCase()))
+    (s.customer && s.customer.toLowerCase().includes(search.toLowerCase())) ||
+    (s.billType && s.billType.toLowerCase().includes(search.toLowerCase())) ||
+    (s.billNumber && String(s.billNumber).toLowerCase().includes(search.toLowerCase()))
   );
 
   return (
@@ -7813,6 +7952,7 @@ const SEED_USERS: User[] = [
 export default function App() {
   const [screen, setScreen] = useState<Screen>("login");
   const [isLoadingProducts, setIsLoadingProducts] = useState(true);
+  const [posSessionKey, setPosSessionKey] = useState(0);
 
   // ── Shared dataset state ──
   const [productRows, setProductRows] = useState<ProductRow[]>([]);
@@ -8349,6 +8489,7 @@ export default function App() {
         {screen === "dashboard" && <Dashboard setScreen={setScreen} summary={summary} sales={salesHistory} onFetchSummary={fetchSummaryForRange} onBusinessDateChange={setBusinessDate} />}
         <div className={screen === "pos" ? "flex-1 flex flex-col overflow-hidden" : "hidden"}>
           <POSScreen
+            key={posSessionKey}
             setScreen={setScreen}
             productRows={productRows}
             customers={customers}
@@ -8411,7 +8552,7 @@ export default function App() {
               invoice: `INV-${String(sale.id).padStart(4, '0')}`,
               date: billDisplayDate,
               time: new Date(sale.createdAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }),
-              billType: sale.billType || "Tax Invoice",
+              billType: sale.billType === "Quotation" ? "Quotation" : (sale.billType || "Cash Bill"),
               billNumber: sale.billNumber,
             });
             setSaleStatus("Reprinting Old Bill");
@@ -8445,7 +8586,7 @@ export default function App() {
                 invoice: `INV-${String(sale.id).padStart(4, '0')}`,
                 date: billDisplayDate,
                 time: new Date(sale.updatedAt || sale.createdAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }),
-                billType: sale.billType || "Tax Invoice",
+                billType: sale.billType === "Quotation" ? "Quotation" : (sale.billType || "Cash Bill"),
                 billNumber: sale.billNumber,
               });
               setSaleStatus("Updated Bill");
@@ -8467,7 +8608,14 @@ export default function App() {
               if (receiptData?.invoice === "PREVIEW") {
                 setScreen("pos");
               } else {
-                window.location.reload();
+                // Clear receipt and go to POS for a fresh bill —
+                // do NOT reload the page, which would destroy currentUser
+                // and force the user back to the login screen.
+                setReceiptData(null);
+                setSaleStatus("No sale recorded yet");
+                setPosSessionKey(k => k + 1);
+                refreshDataset();          // sync latest data in background
+                setScreen("pos");
               }
             }}
           />

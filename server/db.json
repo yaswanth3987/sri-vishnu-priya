@@ -4,7 +4,7 @@
       "id": 1,
       "name": "Dettol hand wash",
       "category": "Stationery",
-      "stock": 826,
+      "stock": 828,
       "price": 100,
       "cost": 0,
       "gst": 0,
@@ -16,7 +16,7 @@
       "id": 2,
       "name": "Eraser 1pic",
       "category": "Stationery",
-      "stock": 842,
+      "stock": 840,
       "price": 5,
       "cost": 0,
       "gst": 0,
@@ -28,7 +28,7 @@
       "id": 3,
       "name": "Sharpnes",
       "category": "Stationery",
-      "stock": 842,
+      "stock": 840,
       "price": 5,
       "cost": 0,
       "gst": 0,
@@ -52,7 +52,7 @@
       "id": 5,
       "name": "No4 book binging single rule",
       "category": "Stationery",
-      "stock": 836,
+      "stock": 834,
       "price": 240,
       "cost": 0,
       "gst": 0,
@@ -64,7 +64,7 @@
       "id": 6,
       "name": "No1 book binging single rule",
       "category": "Stationery",
-      "stock": 809,
+      "stock": 808,
       "price": 60,
       "cost": 0,
       "gst": 0,
@@ -220,7 +220,7 @@
       "id": 20,
       "name": "Date stamp",
       "category": "Stationery",
-      "stock": 849,
+      "stock": 848,
       "price": 60,
       "cost": 0,
       "gst": 0,
@@ -280,7 +280,7 @@
       "id": 25,
       "name": "OHP sheet",
       "category": "Stationery",
-      "stock": 845,
+      "stock": 846,
       "price": 400,
       "cost": 0,
       "gst": 0,
@@ -2339,6 +2339,18 @@
       "supplier": "",
       "status": "active",
       "created_at": "2026-08-21T13:00:13.958843+00:00"
+    },
+    {
+      "id": 197,
+      "name": "SIPUER PAPER",
+      "category": "Stationery",
+      "stock": 1797,
+      "price": 400,
+      "cost": 450,
+      "gst": 18,
+      "supplier": "",
+      "status": "active",
+      "created_at": "2026-08-31T16:14:21.718315+00:00"
     }
   ],
   "customers": [
@@ -2412,9 +2424,35 @@
       "total": 0,
       "visits": 1,
       "lastVisit": "30/07/2026",
-      "dueAmount": 0,
+      "dueAmount": 70,
       "creditLimit": 0,
-      "khata": []
+      "khata": [
+        {
+          "id": "INV-138",
+          "date": "22 Nov 2026",
+          "note": "Bill #138 (Edited)",
+          "type": "credit",
+          "amount": 70,
+          "balance": 70
+        },
+        {
+          "id": "PR-0001",
+          "date": "22 Nov 2026",
+          "note": "Payment for INV-138",
+          "type": "payment",
+          "amount": 5,
+          "balance": 5,
+          "createdAt": "2026-11-22T16:54:30.473Z",
+          "invoiceId": "INV-138",
+          "billClosed": false,
+          "referenceId": "",
+          "businessDate": "2026-11-22",
+          "submissionId": "SUB-1795366470465-10e3z",
+          "paymentMethod": "Cash",
+          "receiptNumber": "PR-0001",
+          "previousBalance": 10
+        }
+      ]
     },
     {
       "id": 6,
@@ -2431,122 +2469,54 @@
     },
     {
       "id": 7,
-      "name": "yaswanth",
-      "type": "Retail",
+      "name": "UNION BANK SAP",
+      "type": "Bank",
       "phone": "-",
       "email": "",
       "total": 0,
       "visits": 1,
-      "lastVisit": "21/08/2026",
-      "dueAmount": 340,
+      "lastVisit": "27/08/2026",
+      "dueAmount": 0,
       "creditLimit": 0,
       "khata": [
         {
-          "id": "INV-104",
-          "date": "22 Aug 2026",
-          "note": "Bill #104 (Edited)",
-          "type": "credit",
-          "amount": 340,
-          "balance": 340
-        },
-        {
-          "id": "INV-107",
-          "date": "22 Aug 2026",
-          "note": "Bill #107",
-          "type": "credit",
-          "amount": 100,
-          "balance": 100
-        },
-        {
-          "id": "PR-0005",
-          "date": "22 Aug 2026",
-          "note": "",
-          "type": "payment",
-          "amount": 5,
-          "balance": 0,
-          "createdAt": "2026-08-22T15:52:07.912Z",
-          "referenceId": "",
-          "businessDate": "2026-08-22",
-          "submissionId": "SUB-1787413927888-fd9i4",
-          "paymentMethod": "Cash",
-          "receiptNumber": "PR-0005",
-          "previousBalance": 5
-        },
-        {
-          "id": "INV-105",
-          "date": "22 Aug 2026",
-          "note": "Bill #105",
-          "type": "credit",
-          "amount": 5,
-          "balance": 5
-        },
-        {
-          "id": "PR-0004",
-          "date": "22 Aug 2026",
-          "note": "",
-          "type": "payment",
-          "amount": 50,
-          "balance": 0,
-          "createdAt": "2026-08-22T14:01:29.196Z",
-          "referenceId": "",
-          "businessDate": "2026-08-22",
-          "submissionId": "SUB-1787407289173-fglme",
-          "paymentMethod": "Cash",
-          "receiptNumber": "PR-0004",
-          "previousBalance": 50
-        },
-        {
-          "id": "PR-0003",
-          "date": "22 Aug 2026",
-          "note": "",
-          "type": "payment",
-          "amount": 50,
-          "balance": 50,
-          "createdAt": "2026-08-22T13:30:40.055Z",
-          "referenceId": "",
-          "businessDate": "2026-08-22",
-          "submissionId": "SUB-1787405440046-0kp4k",
-          "paymentMethod": "UPI",
-          "receiptNumber": "PR-0003",
-          "previousBalance": 100
-        },
-        {
-          "id": "PR-0002",
-          "date": "22 Aug 2026",
-          "note": "",
-          "type": "payment",
-          "amount": 400,
-          "balance": 0,
-          "createdAt": "2026-08-22T13:24:20.235Z",
-          "referenceId": "",
-          "businessDate": "2026-08-22",
-          "submissionId": "SUB-1787405060235-y0yc3",
-          "paymentMethod": "UPI",
-          "receiptNumber": "PR-0002",
-          "previousBalance": 400
-        },
-        {
           "id": "PR-0001",
-          "date": "22 Aug 2026",
+          "date": "22 Nov 2026",
           "note": "",
           "type": "payment",
-          "amount": 200,
-          "balance": 400,
-          "createdAt": "2026-08-22T13:23:58.260Z",
+          "amount": 2160,
+          "balance": 0,
+          "createdAt": "2026-11-22T16:32:29.618Z",
           "referenceId": "",
-          "businessDate": "2026-08-22",
-          "submissionId": "SUB-1787405038204-0zc0n",
+          "businessDate": "2026-11-22",
+          "submissionId": "SUB-1795365149577-mkofq",
           "paymentMethod": "Cash",
           "receiptNumber": "PR-0001",
-          "previousBalance": 600
+          "previousBalance": 2160
         },
         {
-          "id": "INV-102",
-          "date": "21 Aug 2026",
-          "note": "Bill #102 (Edited)",
+          "id": "INV-110",
+          "date": "27 Aug 2026",
+          "note": "Bill #110",
           "type": "credit",
-          "amount": 600,
-          "balance": 600
+          "amount": 360,
+          "balance": 2160
+        },
+        {
+          "id": "INV-109",
+          "date": "27 Aug 2026",
+          "note": "Bill #109",
+          "type": "credit",
+          "amount": 900,
+          "balance": 1800
+        },
+        {
+          "id": "INV-108",
+          "date": "27 Aug 2026",
+          "note": "Bill #108",
+          "type": "credit",
+          "amount": 900,
+          "balance": 900
         }
       ]
     }
@@ -2559,6 +2529,8 @@
       "createdAt": "2026-07-11T14:44:48.81+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1,
@@ -2588,8 +2560,9 @@
       "total": 560,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -2599,6 +2572,8 @@
       "createdAt": "2026-07-12T12:54:19.785+00:00",
       "customer": "Medical officer primary health centre,Attaluru ",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1,
@@ -2852,8 +2827,9 @@
       "total": 25340,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -2863,6 +2839,8 @@
       "createdAt": "2026-07-16T12:46:25.978+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1,
@@ -2884,8 +2862,9 @@
       "total": 190,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -2895,6 +2874,8 @@
       "createdAt": "2026-07-17T06:11:52.73+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1,
@@ -2924,8 +2905,9 @@
       "total": 110,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -2935,6 +2917,8 @@
       "createdAt": "2026-07-17T06:12:33.755+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 81,
@@ -2948,8 +2932,9 @@
       "total": 2500,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -2959,6 +2944,8 @@
       "createdAt": "2026-07-18T17:14:54.294+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 82,
@@ -3004,8 +2991,9 @@
       "total": 2300,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -3015,6 +3003,8 @@
       "createdAt": "2026-07-19T15:40:06.24+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 82,
@@ -3028,8 +3018,9 @@
       "total": 1150,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -3039,6 +3030,8 @@
       "createdAt": "2026-07-19T15:40:28.905+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 154,
@@ -3060,8 +3053,9 @@
       "total": 1800,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -3071,6 +3065,8 @@
       "createdAt": "2026-07-19T15:40:50.035+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 152,
@@ -3084,8 +3080,9 @@
       "total": 1600,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -3095,6 +3092,8 @@
       "createdAt": "2026-07-20T08:53:03.37+00:00",
       "customer": "bellamkonda mandalla mahilla samkhya bellakonda",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1784537329172,
@@ -3172,8 +3171,9 @@
       "total": 1950,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -3183,6 +3183,8 @@
       "createdAt": "2026-07-20T16:35:34.7+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 82,
@@ -3204,8 +3206,9 @@
       "total": 1850,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -3215,6 +3218,8 @@
       "createdAt": "2026-07-20T16:40:57.252+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 162,
@@ -3251,8 +3256,9 @@
       "total": 7300,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -3262,6 +3268,8 @@
       "createdAt": "2026-07-20T16:41:34.102+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 160,
@@ -3275,8 +3283,9 @@
       "total": 800,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -3286,6 +3295,8 @@
       "createdAt": "2026-07-20T16:42:03.946+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 152,
@@ -3299,8 +3310,9 @@
       "total": 2400,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -3310,6 +3322,8 @@
       "createdAt": "2026-07-21T16:12:17.165+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 152,
@@ -3355,8 +3369,9 @@
       "total": 1400,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -3366,6 +3381,8 @@
       "createdAt": "2026-07-21T16:21:18.497+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 165,
@@ -3379,8 +3396,9 @@
       "total": 4054,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -3390,6 +3408,8 @@
       "createdAt": "2026-07-21T16:24:23.837+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1784651058436,
@@ -3402,8 +3422,9 @@
       "total": 6375,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -3413,6 +3434,8 @@
       "createdAt": "2026-07-21T16:35:35.264+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 168,
@@ -3426,8 +3449,9 @@
       "total": 125,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -3437,6 +3461,8 @@
       "createdAt": "2026-07-21T16:36:07.654+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1784651769734,
@@ -3449,8 +3475,9 @@
       "total": 320,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -3460,6 +3487,8 @@
       "createdAt": "2026-07-22T15:51:47.104+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 159,
@@ -3489,8 +3518,9 @@
       "total": 790,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -3500,6 +3530,8 @@
       "createdAt": "2026-07-22T15:52:55.451+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 150,
@@ -3537,8 +3569,9 @@
       "total": 1920,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -3548,6 +3581,8 @@
       "createdAt": "2026-07-22T15:53:16.659+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 36,
@@ -3561,8 +3596,9 @@
       "total": 500,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -3572,6 +3608,8 @@
       "createdAt": "2026-07-22T15:55:26.728+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 169,
@@ -3593,8 +3631,9 @@
       "total": 1300,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -3604,6 +3643,8 @@
       "createdAt": "2026-07-22T15:56:19.55+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 162,
@@ -3617,8 +3658,9 @@
       "total": 150,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -3628,6 +3670,8 @@
       "createdAt": "2026-07-22T15:56:56.949+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 154,
@@ -3657,8 +3701,9 @@
       "total": 1290,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -3668,6 +3713,8 @@
       "createdAt": "2026-07-22T16:37:41.652+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1784738265673,
@@ -3680,8 +3727,9 @@
       "total": 970,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -3691,6 +3739,8 @@
       "createdAt": "2026-07-22T16:39:40.457+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 32,
@@ -3704,8 +3754,9 @@
       "total": 200,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -3715,6 +3766,8 @@
       "createdAt": "2026-07-23T14:05:21.008+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 150,
@@ -3728,8 +3781,9 @@
       "total": 700,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -3739,6 +3793,8 @@
       "createdAt": "2026-07-23T14:05:49.626+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 152,
@@ -3752,8 +3808,9 @@
       "total": 800,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -3763,6 +3820,8 @@
       "createdAt": "2026-07-23T14:06:46.272+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1784815612936,
@@ -3775,8 +3834,9 @@
       "total": 1000,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -3786,6 +3846,8 @@
       "createdAt": "2026-07-23T14:08:09.748+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1784815696040,
@@ -3798,8 +3860,9 @@
       "total": 1250,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -3809,6 +3872,8 @@
       "createdAt": "2026-07-23T14:10:54.445+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1784815741069,
@@ -3842,8 +3907,9 @@
       "total": 1900,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -3853,6 +3919,8 @@
       "createdAt": "2026-07-23T14:11:58.438+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1784815904632,
@@ -3865,8 +3933,9 @@
       "total": 600,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -3876,6 +3945,8 @@
       "createdAt": "2026-07-23T14:14:53.614+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 24,
@@ -3905,8 +3976,9 @@
       "total": 150,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -3916,6 +3988,8 @@
       "createdAt": "2026-07-23T14:30:07.445+00:00",
       "customer": "CTO OFFICE SAP",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 36,
@@ -3963,8 +4037,9 @@
       "total": 15000,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -3974,6 +4049,8 @@
       "createdAt": "2026-07-23T14:37:52.593+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1784817197100,
@@ -4036,8 +4113,9 @@
       "total": 1410,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -4047,6 +4125,8 @@
       "createdAt": "2026-07-23T14:39:52.161+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1784817513521,
@@ -4087,8 +4167,9 @@
       "total": 420,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -4098,6 +4179,8 @@
       "createdAt": "2026-07-23T14:44:21.71+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1784817843599,
@@ -4110,8 +4193,9 @@
       "total": 1500,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -4121,6 +4205,8 @@
       "createdAt": "2026-07-23T15:05:46.923+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 5,
@@ -4142,8 +4228,9 @@
       "total": 280,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -4153,6 +4240,8 @@
       "createdAt": "2026-07-24T06:55:00.47+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 179,
@@ -4182,8 +4271,9 @@
       "total": 1570,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -4193,6 +4283,8 @@
       "createdAt": "2026-07-24T06:57:15.364+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 10,
@@ -4222,8 +4314,9 @@
       "total": 3260,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -4233,6 +4326,8 @@
       "createdAt": "2026-07-24T07:16:47.453+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 185,
@@ -4270,8 +4365,9 @@
       "total": 1215,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -4281,6 +4377,8 @@
       "createdAt": "2026-07-24T10:23:08.161+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 152,
@@ -4318,8 +4416,9 @@
       "total": 920,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -4329,6 +4428,8 @@
       "createdAt": "2026-07-24T10:23:32.469+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1784888607957,
@@ -4341,8 +4442,9 @@
       "total": 980,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -4352,6 +4454,8 @@
       "createdAt": "2026-07-24T10:35:45.435+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 151,
@@ -4380,8 +4484,9 @@
       "total": 3800,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -4391,6 +4496,8 @@
       "createdAt": "2026-07-25T07:39:14.467+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 162,
@@ -4404,8 +4511,9 @@
       "total": 600,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -4415,6 +4523,8 @@
       "createdAt": "2026-07-25T07:39:45.675+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1784965195716,
@@ -4427,8 +4537,9 @@
       "total": 800,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -4438,6 +4549,8 @@
       "createdAt": "2026-07-25T08:02:27.048+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 187,
@@ -4499,8 +4612,9 @@
       "total": 1755,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -4510,6 +4624,8 @@
       "createdAt": "2026-07-25T08:41:03.212+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1784968853891,
@@ -4529,8 +4645,9 @@
       "total": 640,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -4540,6 +4657,8 @@
       "createdAt": "2026-07-25T14:00:03.26+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 193,
@@ -4553,8 +4672,9 @@
       "total": 600,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -4564,6 +4684,8 @@
       "createdAt": "2026-07-25T14:35:54.261+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 186,
@@ -4637,8 +4759,9 @@
       "total": 35100,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -4648,6 +4771,8 @@
       "createdAt": "2026-07-27T15:25:44.115+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1785165940392,
@@ -4660,8 +4785,9 @@
       "total": 1425,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -4671,6 +4797,8 @@
       "createdAt": "2026-07-27T15:31:56.695+00:00",
       "customer": "KRISHNAVANI JR COLLAGE",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 195,
@@ -4684,8 +4812,9 @@
       "total": 1350,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -4695,6 +4824,8 @@
       "createdAt": "2026-07-27T15:36:14.403+00:00",
       "customer": "KRISHNAVANI JR COLLAGE",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 195,
@@ -4715,8 +4846,9 @@
       "total": 1706,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -4726,6 +4858,8 @@
       "createdAt": "2026-07-29T14:30:06.788+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 37,
@@ -4755,8 +4889,9 @@
       "total": 1660,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -4766,6 +4901,8 @@
       "createdAt": "2026-07-29T14:32:08.91+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1785335433801,
@@ -4792,8 +4929,9 @@
       "total": 1415,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -4803,6 +4941,8 @@
       "createdAt": "2026-07-30T07:57:01.795+00:00",
       "customer": "sisumandir school",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 150,
@@ -4824,8 +4964,9 @@
       "total": 42620,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -4835,6 +4976,8 @@
       "createdAt": "2026-07-30T07:59:44.598+00:00",
       "customer": "sisumandir school",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 82,
@@ -4848,8 +4991,9 @@
       "total": 31000,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -4859,6 +5003,8 @@
       "createdAt": "2026-07-30T08:01:49.526+00:00",
       "customer": "sisumandir school",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 151,
@@ -4872,8 +5018,9 @@
       "total": 20480,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -4883,6 +5030,8 @@
       "createdAt": "2026-07-30T08:04:56.716+00:00",
       "customer": "Boi",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1785398682344,
@@ -4895,8 +5044,9 @@
       "total": 100,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -4906,6 +5056,8 @@
       "createdAt": "2026-07-30T08:05:24.213+00:00",
       "customer": "Bank",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 2,
@@ -4919,8 +5071,9 @@
       "total": 10,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -4930,6 +5083,8 @@
       "createdAt": "2026-07-30T08:07:49.588+00:00",
       "customer": "BANK OF INDIA SATTENAPALLI",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1785398804062,
@@ -4942,8 +5097,9 @@
       "total": 120,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -4953,6 +5109,8 @@
       "createdAt": "2026-07-30T08:11:58.863+00:00",
       "customer": "BANK OF INDIA SATTENAPALLI",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1785399001533,
@@ -4986,8 +5144,9 @@
       "total": 840,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -4997,6 +5156,8 @@
       "createdAt": "2026-07-30T08:45:54.737+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1785399585951,
@@ -5051,8 +5212,9 @@
       "total": 940,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -5062,6 +5224,8 @@
       "createdAt": "2026-07-30T08:49:20.103+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1785401276465,
@@ -5095,8 +5259,9 @@
       "total": 460,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -5106,6 +5271,8 @@
       "createdAt": "2026-07-30T08:55:56.746+00:00",
       "customer": "BANK OF INDIA SATTENAPALLI",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1785401635022,
@@ -5146,8 +5313,9 @@
       "total": 980,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -5157,6 +5325,8 @@
       "createdAt": "2026-07-30T09:00:16.85+00:00",
       "customer": "BANK OF INDIA SATTENAPALLI",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1785401859468,
@@ -5204,8 +5374,9 @@
       "total": 760,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -5215,6 +5386,8 @@
       "createdAt": "2026-07-30T09:02:24.391+00:00",
       "customer": "BANK OF INDIA SATTENAPALLI",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1785402088115,
@@ -5241,8 +5414,9 @@
       "total": 420,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -5252,6 +5426,8 @@
       "createdAt": "2026-07-30T09:06:06.997+00:00",
       "customer": "BANK OF INDIA SATTENAPALLI",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1785402320520,
@@ -5271,8 +5447,9 @@
       "total": 925,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -5282,6 +5459,8 @@
       "createdAt": "2026-07-30T09:09:39.944+00:00",
       "customer": "BANK OF INDIA SATTENAPALLI",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1785402453655,
@@ -5322,8 +5501,9 @@
       "total": 998,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -5333,6 +5513,8 @@
       "createdAt": "2026-07-30T09:12:51.202+00:00",
       "customer": "BANK OF INDIA SATTENAPALLI",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1785402641246,
@@ -5373,8 +5555,9 @@
       "total": 905,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -5384,6 +5567,8 @@
       "createdAt": "2026-07-30T09:21:34.632+00:00",
       "customer": "BANK OF INDIA SATTENAPALLI",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1785403050106,
@@ -5438,8 +5623,9 @@
       "total": 985,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -5449,6 +5635,8 @@
       "createdAt": "2026-07-30T09:29:32.352+00:00",
       "customer": "BANK OF INDIA SATTENAPALLI",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1785403602758,
@@ -5503,8 +5691,9 @@
       "total": 910,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -5514,6 +5703,8 @@
       "createdAt": "2026-07-30T11:15:37.895+00:00",
       "customer": "LIC SATTENAPALLI",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1785409163903,
@@ -5624,8 +5815,9 @@
       "total": 2535,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -5635,6 +5827,8 @@
       "createdAt": "2026-07-30T11:34:48.553+00:00",
       "customer": "LIC SATTENAPALLI",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1785410908257,
@@ -5738,8 +5932,9 @@
       "total": 3100,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -5749,6 +5944,8 @@
       "createdAt": "2026-07-30T12:00:24.909+00:00",
       "customer": "LIC SATTENAPALLI",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1785411735554,
@@ -5887,8 +6084,9 @@
       "total": 3510,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -5898,6 +6096,8 @@
       "createdAt": "2026-07-30T12:06:33.523+00:00",
       "customer": "LIC SATTENAPALLI",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1785412967999,
@@ -5959,8 +6159,9 @@
       "total": 1405,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -5970,6 +6171,8 @@
       "createdAt": "2026-07-30T13:09:31.704+00:00",
       "customer": "NALANDA KANTEPUDI",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1785416863818,
@@ -5982,8 +6185,9 @@
       "total": 350,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -5993,6 +6197,8 @@
       "createdAt": "2026-07-30T13:17:52.876+00:00",
       "customer": "SISUMANDHIR SCHOOL ",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1785417360486,
@@ -6005,8 +6211,9 @@
       "total": 17600,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -6016,6 +6223,8 @@
       "createdAt": "2026-07-31T08:18:06.266+00:00",
       "customer": "Andhra Bank",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1785485699642,
@@ -6042,8 +6251,9 @@
       "total": 640,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -6053,6 +6263,8 @@
       "createdAt": "2026-07-31T09:51:22.45+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1785490871331,
@@ -6107,8 +6319,9 @@
       "total": 739,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -6118,6 +6331,8 @@
       "createdAt": "2026-07-31T09:58:38.441+00:00",
       "customer": "Andhra Bank",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1785491551525,
@@ -6151,8 +6366,9 @@
       "total": 2030,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -6162,6 +6378,8 @@
       "createdAt": "2026-07-31T10:02:44.446+00:00",
       "customer": "Andhra Bank",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1785492080576,
@@ -6181,8 +6399,9 @@
       "total": 380,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -6192,6 +6411,8 @@
       "createdAt": "2026-08-03T16:40:00.865+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1785775201538,
@@ -6204,8 +6425,9 @@
       "total": 7400,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -6215,6 +6437,8 @@
       "createdAt": "2026-08-03T16:56:59.869+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1,
@@ -6500,8 +6724,9 @@
       "total": 17000,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -6511,6 +6736,8 @@
       "createdAt": "2026-08-05T09:23:26.188+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1785921764882,
@@ -6530,8 +6757,9 @@
       "total": 11300,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -6541,6 +6769,8 @@
       "createdAt": "2026-08-05T15:48:21.717+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 165,
@@ -6602,8 +6832,9 @@
       "total": 1457,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -6613,6 +6844,8 @@
       "createdAt": "2026-08-06T14:19:00.4+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1786025923943,
@@ -6625,8 +6858,9 @@
       "total": 5760,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -6636,6 +6870,8 @@
       "createdAt": "2026-08-08T06:42:47.901+00:00",
       "customer": "sisumandhir nadhigama",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1786171248117,
@@ -6655,8 +6891,9 @@
       "total": 5250,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -6666,6 +6903,8 @@
       "createdAt": "2026-08-08T06:46:19.031+00:00",
       "customer": "Sisumandir school",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1786171504922,
@@ -6685,8 +6924,9 @@
       "total": 5250,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -6696,6 +6936,8 @@
       "createdAt": "2026-08-10T16:09:26.843+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1786378133803,
@@ -6715,8 +6957,9 @@
       "total": 5600,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -6726,6 +6969,8 @@
       "createdAt": "2026-08-11T07:50:47.23+00:00",
       "customer": "Andhra Bank",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1786434608673,
@@ -6745,8 +6990,9 @@
       "total": 460,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -6756,6 +7002,8 @@
       "createdAt": "2026-08-11T07:54:55.325+00:00",
       "customer": "Andhra Bank",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1786434890933,
@@ -6768,8 +7016,9 @@
       "total": 2500,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -6779,6 +7028,8 @@
       "createdAt": "2026-08-13T06:30:37.741+00:00",
       "customer": "Andhra Bank",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1786602609113,
@@ -6798,8 +7049,9 @@
       "total": 160,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -6809,6 +7061,8 @@
       "createdAt": "2026-08-13T06:38:51.901+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1786602839959,
@@ -6891,8 +7145,9 @@
       "total": 2944,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -6902,6 +7157,8 @@
       "createdAt": "2026-08-15T16:49:01.847+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1786812538029,
@@ -6914,8 +7171,9 @@
       "total": 3000,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -6925,6 +7183,8 @@
       "createdAt": "2026-08-15T16:49:56.983+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1786812558621,
@@ -7088,8 +7348,9 @@
       "total": 3725,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -7099,6 +7360,8 @@
       "createdAt": "2026-08-19T17:25:18.636+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1787160301461,
@@ -7118,8 +7381,9 @@
       "total": 23000,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -7129,6 +7393,8 @@
       "createdAt": "2026-08-19T17:25:24.346+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1787160301461,
@@ -7148,8 +7414,9 @@
       "total": 23000,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -7159,6 +7426,8 @@
       "createdAt": "2026-08-19T17:33:39.501+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 2,
@@ -7180,8 +7449,9 @@
       "total": 15,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -7191,6 +7461,8 @@
       "createdAt": "2026-08-20T16:41:08.662+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1787244047017,
@@ -7210,8 +7482,9 @@
       "total": 33000,
       "subtotal": 0,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -7221,6 +7494,8 @@
       "createdAt": "2026-08-21T15:58:45.005+00:00",
       "customer": "KRISHNAVANI JR COLLAGE",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1,
@@ -7234,8 +7509,9 @@
       "total": 100,
       "subtotal": 100,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -7245,6 +7521,8 @@
       "createdAt": "2026-08-21T16:12:11.561+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1787328724930,
@@ -7258,8 +7536,9 @@
       "total": 41000,
       "subtotal": 41000,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
@@ -7269,6 +7548,8 @@
       "createdAt": "2026-08-24T16:34:03.749+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
           "id": 1787589236188,
@@ -7282,80 +7563,2244 @@
       "total": 25000,
       "subtotal": 25000,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
       "id": 105,
       "billNumber": 105,
-      "billDate": "2026-08-22",
-      "createdAt": "2026-08-22T14:18:54.801+00:00",
-      "customer": "yaswanth",
-      "customerType": "Retail Customer",
+      "billDate": "2026-08-25",
+      "createdAt": "2026-08-25T07:31:18.983+00:00",
+      "customer": "Andhra Bank",
+      "customerType": "Khata Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
-          "id": 2,
+          "id": 1787642559578,
+          "gst": 0,
+          "qty": 10,
+          "name": "FILES",
+          "price": 40,
+          "category": "Custom"
+        },
+        {
+          "id": 1787642636657,
+          "gst": 0,
+          "qty": 4,
+          "name": "FEVISTICK",
+          "price": 50,
+          "category": "Custom"
+        },
+        {
+          "id": 1787642693378,
           "gst": 0,
           "qty": 1,
-          "name": "Eraser 1pic",
+          "name": "PVC COVERS",
+          "price": 300,
+          "category": "Custom"
+        },
+        {
+          "id": 1787642720409,
+          "gst": 0,
+          "qty": 1,
+          "name": "STAPLER PINS",
+          "price": 180,
+          "category": "Custom"
+        },
+        {
+          "id": 1787642766112,
+          "gst": 0,
+          "qty": 1,
+          "name": "PENCIL BOX",
+          "price": 50,
+          "category": "Custom"
+        },
+        {
+          "id": 1787642794184,
+          "gst": 0,
+          "qty": 4,
+          "name": "REGISTERS",
+          "price": 130,
+          "category": "Custom"
+        },
+        {
+          "id": 1787642822799,
+          "gst": 0,
+          "qty": 2,
+          "name": "STAMP PADS",
+          "price": 60,
+          "category": "Custom"
+        },
+        {
+          "id": 1787642841103,
+          "gst": 0,
+          "qty": 4,
+          "name": "PENS",
           "price": 5,
-          "category": "Stationery"
+          "category": "Custom"
+        },
+        {
+          "id": 1787642871815,
+          "gst": 0,
+          "qty": 2,
+          "name": "FEVIKICK",
+          "price": 5,
+          "category": "Custom"
+        },
+        {
+          "id": 1787642931206,
+          "gst": 0,
+          "qty": 1,
+          "name": "PLASTIC WIRE",
+          "price": 360,
+          "category": "Custom"
         }
       ],
-      "total": 5,
-      "subtotal": 5,
+      "total": 2160,
+      "subtotal": 2160,
       "tax": 0,
-      "paymentMethod": "Khata",
-      "billType": "Tax Invoice",
+      "discount": 0,
+      "paymentMethod": "Cash",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
       "id": 106,
       "billNumber": 106,
-      "billDate": "2026-08-22",
-      "createdAt": "2026-08-22T15:49:56.477+00:00",
+      "billDate": "2026-08-25",
+      "createdAt": "2026-08-25T16:33:16.124+00:00",
       "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
-          "id": 1,
+          "id": 1787675562761,
           "gst": 0,
           "qty": 1,
-          "name": "Dettol hand wash",
-          "price": 100,
-          "category": "Stationery"
+          "name": "sales",
+          "price": 11000,
+          "category": "Custom"
         }
       ],
-      "total": 100,
-      "subtotal": 100,
+      "total": 11000,
+      "subtotal": 11000,
       "tax": 0,
+      "discount": 0,
       "paymentMethod": "Cash",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
       "status": "active"
     },
     {
       "id": 107,
       "billNumber": 107,
-      "billDate": "2026-08-22",
-      "createdAt": "2026-08-22T16:45:52.64+00:00",
-      "customer": "yaswanth",
+      "billDate": "2026-08-26",
+      "createdAt": "2026-08-26T16:35:16.222+00:00",
+      "customer": "Retail Customer",
       "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
       "items": [
         {
-          "id": 1787417142503,
+          "id": 1787762112431,
           "gst": 0,
           "qty": 1,
-          "name": "Dettol hand wash",
-          "price": 100,
+          "name": "sales",
+          "price": 27000,
           "category": "Custom"
         }
       ],
-      "total": 100,
-      "subtotal": 100,
+      "total": 27000,
+      "subtotal": 27000,
       "tax": 0,
+      "discount": 0,
+      "paymentMethod": "Cash",
+      "billType": "Cash Bill",
+      "status": "active"
+    },
+    {
+      "id": 108,
+      "billNumber": 108,
+      "billDate": "2026-08-27",
+      "createdAt": "2026-08-27T07:18:54.406+00:00",
+      "customer": "UNION BANK SAP",
+      "customerType": "Khata Customer",
+      "customerCompany": "",
+      "billingCompany": "",
+      "items": [
+        {
+          "id": 1787815066602,
+          "gst": 0,
+          "qty": 10,
+          "name": "FILES",
+          "price": 40,
+          "category": "Custom"
+        },
+        {
+          "id": 1787815085835,
+          "gst": 0,
+          "qty": 4,
+          "name": "FEVISTICK",
+          "price": 50,
+          "category": "Custom"
+        },
+        {
+          "id": 1787815105482,
+          "gst": 0,
+          "qty": 1,
+          "name": "PVC COVERS",
+          "price": 300,
+          "category": "Custom"
+        }
+      ],
+      "total": 900,
+      "subtotal": 900,
+      "tax": 0,
+      "discount": 0,
       "paymentMethod": "Khata",
-      "billType": "Tax Invoice",
+      "billType": "Cash Bill",
+      "status": "active"
+    },
+    {
+      "id": 109,
+      "billNumber": 109,
+      "billDate": "2026-08-27",
+      "createdAt": "2026-08-27T07:26:35+00:00",
+      "customer": "UNION BANK SAP",
+      "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
+      "items": [
+        {
+          "id": 1787815326281,
+          "gst": 0,
+          "qty": 1,
+          "name": "STAPLER PINS",
+          "price": 180,
+          "category": "Custom"
+        },
+        {
+          "id": 1787815348488,
+          "gst": 0,
+          "qty": 1,
+          "name": "PENCIL BOX",
+          "price": 50,
+          "category": "Custom"
+        },
+        {
+          "id": 1787815378456,
+          "gst": 0,
+          "qty": 4,
+          "name": "REGISTERS",
+          "price": 130,
+          "category": "Custom"
+        },
+        {
+          "id": 1787815418200,
+          "gst": 0,
+          "qty": 2,
+          "name": "STAMP PADS",
+          "price": 60,
+          "category": "Custom"
+        },
+        {
+          "id": 1787815454439,
+          "gst": 0,
+          "qty": 4,
+          "name": "PENS",
+          "price": 5,
+          "category": "Custom"
+        },
+        {
+          "id": 1787815567238,
+          "gst": 0,
+          "qty": 2,
+          "name": "FEVICICK",
+          "price": 5,
+          "category": "Custom"
+        }
+      ],
+      "total": 900,
+      "subtotal": 900,
+      "tax": 0,
+      "discount": 0,
+      "paymentMethod": "Khata",
+      "billType": "Cash Bill",
+      "status": "active"
+    },
+    {
+      "id": 110,
+      "billNumber": 110,
+      "billDate": "2026-08-27",
+      "createdAt": "2026-08-27T07:29:14.913+00:00",
+      "customer": "UNION BANK SAP",
+      "customerType": "Khata Customer",
+      "customerCompany": "",
+      "billingCompany": "",
+      "items": [
+        {
+          "id": 1787815740828,
+          "gst": 0,
+          "qty": 1,
+          "name": "PLASTIC WIRE",
+          "price": 360,
+          "category": "Custom"
+        }
+      ],
+      "total": 360,
+      "subtotal": 360,
+      "tax": 0,
+      "discount": 0,
+      "paymentMethod": "Khata",
+      "billType": "Cash Bill",
+      "status": "active"
+    },
+    {
+      "id": 111,
+      "billNumber": 111,
+      "billDate": "2026-08-27",
+      "createdAt": "2026-08-27T12:07:47.676+00:00",
+      "customer": "Andhra Bank",
+      "customerType": "Khata Customer",
+      "customerCompany": "",
+      "billingCompany": "",
+      "items": [
+        {
+          "id": 1787832431719,
+          "gst": 0,
+          "qty": 4,
+          "name": "BOXFILES",
+          "price": 120,
+          "category": "Custom"
+        }
+      ],
+      "total": 480,
+      "subtotal": 480,
+      "tax": 0,
+      "discount": 0,
+      "paymentMethod": "Khata",
+      "billType": "Cash Bill",
+      "status": "active"
+    },
+    {
+      "id": 112,
+      "billNumber": 112,
+      "billDate": "2026-08-27",
+      "createdAt": "2026-08-27T16:54:25.663+00:00",
+      "customer": "Retail Customer",
+      "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
+      "items": [
+        {
+          "id": 1787849653438,
+          "gst": 0,
+          "qty": 1,
+          "name": "SALES",
+          "price": 24000,
+          "category": "Custom"
+        }
+      ],
+      "total": 24000,
+      "subtotal": 24000,
+      "tax": 0,
+      "discount": 0,
+      "paymentMethod": "Cash",
+      "billType": "Cash Bill",
+      "status": "active"
+    },
+    {
+      "id": 113,
+      "billNumber": 113,
+      "billDate": "2026-08-28",
+      "createdAt": "2026-08-28T16:44:48.535+00:00",
+      "customer": "Retail Customer",
+      "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
+      "items": [
+        {
+          "id": 1787935449930,
+          "gst": 0,
+          "qty": 1,
+          "name": "sales",
+          "price": 35000,
+          "category": "Custom"
+        },
+        {
+          "id": 1787935479801,
+          "gst": 0,
+          "qty": 1,
+          "name": "sbi atp",
+          "price": 3730,
+          "category": "Custom"
+        }
+      ],
+      "total": 38730,
+      "subtotal": 38730,
+      "tax": 0,
+      "discount": 0,
+      "paymentMethod": "Cash",
+      "billType": "Cash Bill",
+      "status": "active"
+    },
+    {
+      "id": 114,
+      "billNumber": 114,
+      "billDate": "2026-08-29",
+      "createdAt": "2026-08-29T05:49:28.049+00:00",
+      "customer": "Andhra Bank",
+      "customerType": "Khata Customer",
+      "customerCompany": "",
+      "billingCompany": "",
+      "items": [
+        {
+          "id": 1787982556224,
+          "gst": 0,
+          "qty": 10,
+          "name": "A4 PAPER",
+          "price": 250,
+          "category": "Custom"
+        }
+      ],
+      "total": 2500,
+      "subtotal": 2500,
+      "tax": 0,
+      "discount": 0,
+      "paymentMethod": "Cash",
+      "billType": "Cash Bill",
+      "status": "active"
+    },
+    {
+      "id": 115,
+      "billNumber": 115,
+      "billDate": "2026-08-30",
+      "createdAt": "2026-08-30T08:56:54.803+00:00",
+      "customer": "Retail Customer",
+      "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
+      "items": [
+        {
+          "id": 5,
+          "gst": 0,
+          "qty": 5,
+          "name": "No4 book binging single rule",
+          "price": 240,
+          "category": "Stationery"
+        },
+        {
+          "id": 16,
+          "gst": 0,
+          "qty": 1,
+          "name": "Pin 24/6",
+          "price": 25,
+          "category": "Stationery"
+        },
+        {
+          "id": 13,
+          "gst": 0,
+          "qty": 1,
+          "name": "Fevi stick",
+          "price": 50,
+          "category": "Stationery"
+        },
+        {
+          "id": 15,
+          "gst": 0,
+          "qty": 500,
+          "name": "No 10 pin",
+          "price": 10,
+          "category": "Stationery"
+        },
+        {
+          "id": 19,
+          "gst": 0,
+          "qty": 1,
+          "name": "Colour paper",
+          "price": 150,
+          "category": "Stationery"
+        },
+        {
+          "id": 21,
+          "gst": 0,
+          "qty": 1,
+          "name": "Scale",
+          "price": 10,
+          "category": "Stationery"
+        },
+        {
+          "id": 25,
+          "gst": 0,
+          "qty": 1,
+          "name": "OHP sheet",
+          "price": 400,
+          "category": "Stationery"
+        },
+        {
+          "id": 34,
+          "gst": 0,
+          "qty": 1,
+          "name": "Files rapers",
+          "price": 150,
+          "category": "Stationery"
+        },
+        {
+          "id": 36,
+          "gst": 0,
+          "qty": 13,
+          "name": "A4 paper",
+          "price": 250,
+          "category": "Stationery"
+        }
+      ],
+      "total": 10235,
+      "subtotal": 10235,
+      "tax": 0,
+      "discount": 0,
+      "paymentMethod": "Cash",
+      "billType": "Cash Bill",
+      "status": "active"
+    },
+    {
+      "id": 116,
+      "billNumber": 116,
+      "billDate": "2026-08-30",
+      "createdAt": "2026-08-30T14:49:35.162+00:00",
+      "customer": "Retail Customer",
+      "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
+      "items": [
+        {
+          "id": 18,
+          "gst": 0,
+          "qty": 1,
+          "name": "Punching machine",
+          "price": 250,
+          "category": "Stationery"
+        },
+        {
+          "id": 21,
+          "gst": 0,
+          "qty": 150,
+          "name": "Scale",
+          "price": 10,
+          "category": "Stationery"
+        },
+        {
+          "id": 25,
+          "gst": 0,
+          "qty": 1,
+          "name": "OHP sheet",
+          "price": 400,
+          "category": "Stationery"
+        },
+        {
+          "id": 34,
+          "gst": 0,
+          "qty": 1,
+          "name": "Files rapers",
+          "price": 150,
+          "category": "Stationery"
+        },
+        {
+          "id": 36,
+          "gst": 0,
+          "qty": 4,
+          "name": "A4 paper",
+          "price": 250,
+          "category": "Stationery"
+        },
+        {
+          "id": 42,
+          "gst": 0,
+          "qty": 1,
+          "name": "No5 binging book single rule",
+          "price": 300,
+          "category": "Stationery"
+        },
+        {
+          "id": 45,
+          "gst": 0,
+          "qty": 1,
+          "name": "Cloth binging book no3",
+          "price": 320,
+          "category": "Stationery"
+        },
+        {
+          "id": 46,
+          "gst": 0,
+          "qty": 1,
+          "name": "Cloth binging book no4",
+          "price": 400,
+          "category": "Stationery"
+        },
+        {
+          "id": 44,
+          "gst": 0,
+          "qty": 1,
+          "name": "Cloth binging no2",
+          "price": 240,
+          "category": "Stationery"
+        },
+        {
+          "id": 54,
+          "gst": 0,
+          "qty": 1,
+          "name": "Executive bag",
+          "price": 300,
+          "category": "Stationery"
+        },
+        {
+          "id": 53,
+          "gst": 0,
+          "qty": 1,
+          "name": "Marker green big",
+          "price": 20,
+          "category": "Stationery"
+        },
+        {
+          "id": 70,
+          "gst": 0,
+          "qty": 4,
+          "name": "Cash bag",
+          "price": 500,
+          "category": "Stationery"
+        },
+        {
+          "id": 81,
+          "gst": 18,
+          "qty": 1,
+          "name": "Travel bag plastic big",
+          "price": 2500,
+          "category": "Stationery"
+        },
+        {
+          "id": 100,
+          "gst": 0,
+          "qty": 1,
+          "name": "Acid",
+          "price": 90,
+          "category": "Stationery"
+        },
+        {
+          "id": 111,
+          "gst": 0,
+          "qty": 1,
+          "name": "Spoon",
+          "price": 20,
+          "category": "Stationery"
+        },
+        {
+          "id": 172,
+          "gst": 0,
+          "qty": 1,
+          "name": "double side tape",
+          "price": 10,
+          "category": "Stationery"
+        }
+      ],
+      "total": 9500,
+      "subtotal": 9500,
+      "tax": 0,
+      "discount": 0,
+      "paymentMethod": "Cash",
+      "billType": "Cash Bill",
+      "status": "active"
+    },
+    {
+      "id": 117,
+      "billNumber": 117,
+      "billDate": "2026-08-31",
+      "createdAt": "2026-08-31T16:17:04.65+00:00",
+      "customer": "SBI BAZER SAP",
+      "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
+      "items": [
+        {
+          "id": 197,
+          "gst": 18,
+          "qty": 3,
+          "name": "SIPUER PAPER",
+          "price": 400,
+          "category": "Stationery"
+        },
+        {
+          "id": 55,
+          "gst": 0,
+          "qty": 1,
+          "name": "Whitener pens",
+          "price": 30,
+          "category": "Stationery"
+        },
+        {
+          "id": 28,
+          "gst": 0,
+          "qty": 3,
+          "name": "Marker small  blu",
+          "price": 10,
+          "category": "Stationery"
+        },
+        {
+          "id": 16,
+          "gst": 0,
+          "qty": 4,
+          "name": "Pin 24/6",
+          "price": 25,
+          "category": "Stationery"
+        },
+        {
+          "id": 15,
+          "gst": 0,
+          "qty": 5,
+          "name": "No 10 pin",
+          "price": 10,
+          "category": "Stationery"
+        }
+      ],
+      "total": 1410,
+      "subtotal": 1410,
+      "tax": 0,
+      "discount": 0,
+      "paymentMethod": "Cash",
+      "billType": "Cash Bill",
+      "status": "active"
+    },
+    {
+      "id": 118,
+      "billNumber": 118,
+      "billDate": "2026-08-31",
+      "createdAt": "2026-08-31T16:17:52.133+00:00",
+      "customer": "Andhra Bank",
+      "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
+      "items": [
+        {
+          "id": 36,
+          "gst": 0,
+          "qty": 10,
+          "name": "A4 paper",
+          "price": 250,
+          "category": "Stationery"
+        }
+      ],
+      "total": 2500,
+      "subtotal": 2500,
+      "tax": 0,
+      "discount": 0,
+      "paymentMethod": "Khata",
+      "billType": "Cash Bill",
+      "status": "active"
+    },
+    {
+      "id": 119,
+      "billNumber": 119,
+      "billDate": "2026-08-31",
+      "createdAt": "2026-08-31T16:24:42.458+00:00",
+      "customer": "Retail Customer",
+      "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
+      "items": [
+        {
+          "id": 36,
+          "gst": 0,
+          "qty": 2,
+          "name": "A4 paper",
+          "price": 250,
+          "category": "Stationery"
+        },
+        {
+          "id": 96,
+          "gst": 0,
+          "qty": 3,
+          "name": "Mug",
+          "price": 25,
+          "category": "Stationery"
+        },
+        {
+          "id": 93,
+          "gst": 0,
+          "qty": 1,
+          "name": "Dust bin",
+          "price": 80,
+          "category": "Stationery"
+        },
+        {
+          "id": 116,
+          "gst": 0,
+          "qty": 1,
+          "name": "Pillow cover",
+          "price": 100,
+          "category": "Stationery"
+        }
+      ],
+      "total": 755,
+      "subtotal": 755,
+      "tax": 0,
+      "discount": 0,
+      "paymentMethod": "Cash",
+      "billType": "Cash Bill",
+      "status": "active"
+    },
+    {
+      "id": 120,
+      "billNumber": 120,
+      "billDate": "2026-08-31",
+      "createdAt": "2026-08-31T16:39:51.171+00:00",
+      "customer": "Retail Customer",
+      "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
+      "items": [
+        {
+          "id": 10,
+          "gst": 0,
+          "qty": 50,
+          "name": "Box files",
+          "price": 120,
+          "category": "Stationery"
+        },
+        {
+          "id": 25,
+          "gst": 0,
+          "qty": 30,
+          "name": "OHP sheet",
+          "price": 400,
+          "category": "Stationery"
+        },
+        {
+          "id": 37,
+          "gst": 0,
+          "qty": 9,
+          "name": "Pp cover 1kg",
+          "price": 300,
+          "category": "Stationery"
+        },
+        {
+          "id": 36,
+          "gst": 0,
+          "qty": 7,
+          "name": "A4 paper",
+          "price": 250,
+          "category": "Stationery"
+        },
+        {
+          "id": 35,
+          "gst": 0,
+          "qty": 14,
+          "name": "Pencil box",
+          "price": 60,
+          "category": "Stationery"
+        },
+        {
+          "id": 39,
+          "gst": 0,
+          "qty": 13,
+          "name": "Carbon double sided",
+          "price": 200,
+          "category": "Stationery"
+        },
+        {
+          "id": 40,
+          "gst": 0,
+          "qty": 12,
+          "name": "No2 binging book single rule",
+          "price": 120,
+          "category": "Stationery"
+        },
+        {
+          "id": 38,
+          "gst": 0,
+          "qty": 5,
+          "name": "Carbon single side packet",
+          "price": 200,
+          "category": "Stationery"
+        },
+        {
+          "id": 48,
+          "gst": 0,
+          "qty": 10,
+          "name": "Urgent ordinary pad",
+          "price": 30,
+          "category": "Stationery"
+        },
+        {
+          "id": 49,
+          "gst": 0,
+          "qty": 10,
+          "name": "Four folder",
+          "price": 80,
+          "category": "Stationery"
+        },
+        {
+          "id": 47,
+          "gst": 0,
+          "qty": 5,
+          "name": "Cloth binging book no5",
+          "price": 480,
+          "category": "Stationery"
+        },
+        {
+          "id": 54,
+          "gst": 0,
+          "qty": 3,
+          "name": "Executive bag",
+          "price": 300,
+          "category": "Stationery"
+        },
+        {
+          "id": 57,
+          "gst": 0,
+          "qty": 6,
+          "name": "Gum bottle",
+          "price": 30,
+          "category": "Stationery"
+        },
+        {
+          "id": 61,
+          "gst": 18,
+          "qty": 5,
+          "name": "Kantana",
+          "price": 50,
+          "category": "Stationery"
+        },
+        {
+          "id": 60,
+          "gst": 0,
+          "qty": 5,
+          "name": "Highlights",
+          "price": 25,
+          "category": "Stationery"
+        },
+        {
+          "id": 63,
+          "gst": 0,
+          "qty": 7,
+          "name": "Rubber band 1/4kg",
+          "price": 150,
+          "category": "Stationery"
+        },
+        {
+          "id": 66,
+          "gst": 0,
+          "qty": 9,
+          "name": "Stamp pad",
+          "price": 35,
+          "category": "Stationery"
+        },
+        {
+          "id": 69,
+          "gst": 0,
+          "qty": 1,
+          "name": "Stamp pad ink big",
+          "price": 80,
+          "category": "Stationery"
+        },
+        {
+          "id": 76,
+          "gst": 0,
+          "qty": 5,
+          "name": "Pen drive",
+          "price": 250,
+          "category": "Stationery"
+        },
+        {
+          "id": 79,
+          "gst": 0,
+          "qty": 5,
+          "name": "Concriest paper",
+          "price": 200,
+          "category": "Stationery"
+        },
+        {
+          "id": 88,
+          "gst": 0,
+          "qty": 4,
+          "name": "Clips",
+          "price": 50,
+          "category": "Stationery"
+        },
+        {
+          "id": 87,
+          "gst": 0,
+          "qty": 10,
+          "name": "Broom stick",
+          "price": 150,
+          "category": "Stationery"
+        },
+        {
+          "id": 94,
+          "gst": 0,
+          "qty": 3,
+          "name": "Bucket big",
+          "price": 180,
+          "category": "Stationery"
+        },
+        {
+          "id": 100,
+          "gst": 0,
+          "qty": 1,
+          "name": "Acid",
+          "price": 90,
+          "category": "Stationery"
+        },
+        {
+          "id": 99,
+          "gst": 0,
+          "qty": 1,
+          "name": "Phenyl bottle",
+          "price": 80,
+          "category": "Stationery"
+        },
+        {
+          "id": 98,
+          "gst": 0,
+          "qty": 3,
+          "name": "Water bottle steel",
+          "price": 200,
+          "category": "Stationery"
+        },
+        {
+          "id": 105,
+          "gst": 5,
+          "qty": 10,
+          "name": "Magnetic 🧲",
+          "price": 40,
+          "category": "Stationery"
+        },
+        {
+          "id": 108,
+          "gst": 0,
+          "qty": 10,
+          "name": "Flask",
+          "price": 400,
+          "category": "Stationery"
+        },
+        {
+          "id": 118,
+          "gst": 0,
+          "qty": 8,
+          "name": "Naphkins",
+          "price": 60,
+          "category": "Stationery"
+        },
+        {
+          "id": 135,
+          "gst": 0,
+          "qty": 1,
+          "name": "Hit",
+          "price": 120,
+          "category": "Stationery"
+        },
+        {
+          "id": 172,
+          "gst": 0,
+          "qty": 1,
+          "name": "double side tape",
+          "price": 10,
+          "category": "Stationery"
+        }
+      ],
+      "total": 45000,
+      "subtotal": 45000,
+      "tax": 0,
+      "discount": 0,
+      "paymentMethod": "Cash",
+      "billType": "Cash Bill",
+      "status": "active"
+    },
+    {
+      "id": 121,
+      "billNumber": 121,
+      "billDate": "2026-09-02",
+      "createdAt": "2026-09-02T16:22:38.165+00:00",
+      "customer": "SBI",
+      "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
+      "items": [
+        {
+          "id": 9,
+          "gst": 0,
+          "qty": 1,
+          "name": "Cloth binging book no1",
+          "price": 160,
+          "category": "Stationery"
+        },
+        {
+          "id": 5,
+          "gst": 0,
+          "qty": 1,
+          "name": "No4 book binging single rule",
+          "price": 240,
+          "category": "Stationery"
+        },
+        {
+          "id": 37,
+          "gst": 0,
+          "qty": 10,
+          "name": "Pp cover 1kg",
+          "price": 300,
+          "category": "Stationery"
+        },
+        {
+          "id": 6,
+          "gst": 0,
+          "qty": 1,
+          "name": "No1 book binging single rule",
+          "price": 60,
+          "category": "Stationery"
+        },
+        {
+          "id": 15,
+          "gst": 0,
+          "qty": 1,
+          "name": "No 10 pin",
+          "price": 10,
+          "category": "Stationery"
+        }
+      ],
+      "total": 3470,
+      "subtotal": 3470,
+      "tax": 0,
+      "discount": 0,
+      "paymentMethod": "Khata",
+      "billType": "Cash Bill",
+      "status": "active"
+    },
+    {
+      "id": 122,
+      "billNumber": 122,
+      "billDate": "2026-09-02",
+      "createdAt": "2026-09-02T16:25:31.793+00:00",
+      "customer": "Retail Customer",
+      "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
+      "items": [
+        {
+          "id": 36,
+          "gst": 0,
+          "qty": 30,
+          "name": "A4 paper",
+          "price": 250,
+          "category": "Stationery"
+        },
+        {
+          "id": 46,
+          "gst": 0,
+          "qty": 4,
+          "name": "Cloth binging book no4",
+          "price": 400,
+          "category": "Stationery"
+        },
+        {
+          "id": 45,
+          "gst": 0,
+          "qty": 1,
+          "name": "Cloth binging book no3",
+          "price": 320,
+          "category": "Stationery"
+        },
+        {
+          "id": 44,
+          "gst": 0,
+          "qty": 6,
+          "name": "Cloth binging no2",
+          "price": 240,
+          "category": "Stationery"
+        },
+        {
+          "id": 51,
+          "gst": 0,
+          "qty": 130,
+          "name": "Marker black Big",
+          "price": 20,
+          "category": "Stationery"
+        },
+        {
+          "id": 54,
+          "gst": 0,
+          "qty": 4,
+          "name": "Executive bag",
+          "price": 300,
+          "category": "Stationery"
+        },
+        {
+          "id": 61,
+          "gst": 18,
+          "qty": 67,
+          "name": "Kantana",
+          "price": 50,
+          "category": "Stationery"
+        },
+        {
+          "id": 63,
+          "gst": 0,
+          "qty": 49,
+          "name": "Rubber band 1/4kg",
+          "price": 150,
+          "category": "Stationery"
+        },
+        {
+          "id": 62,
+          "gst": 0,
+          "qty": 1,
+          "name": "Pin machine hp 10",
+          "price": 60,
+          "category": "Stationery"
+        },
+        {
+          "id": 69,
+          "gst": 0,
+          "qty": 7,
+          "name": "Stamp pad ink big",
+          "price": 80,
+          "category": "Stationery"
+        },
+        {
+          "id": 70,
+          "gst": 0,
+          "qty": 1,
+          "name": "Cash bag",
+          "price": 500,
+          "category": "Stationery"
+        }
+      ],
+      "total": 26480,
+      "subtotal": 26480,
+      "tax": 0,
+      "discount": 0,
+      "paymentMethod": "Cash",
+      "billType": "Cash Bill",
+      "status": "active"
+    },
+    {
+      "id": 123,
+      "billNumber": 123,
+      "billDate": "2026-09-03",
+      "createdAt": "2026-09-03T07:47:47.174+00:00",
+      "customer": "Andhra Bank",
+      "customerType": "Khata Customer",
+      "customerCompany": "",
+      "billingCompany": "",
+      "items": [
+        {
+          "id": 1788421555950,
+          "gst": 0,
+          "qty": 7,
+          "name": "FEVISTIC",
+          "price": 50,
+          "category": "Custom"
+        },
+        {
+          "id": 1788421603452,
+          "gst": 0,
+          "qty": 6,
+          "name": "MARKERS",
+          "price": 10,
+          "category": "Custom"
+        }
+      ],
+      "total": 410,
+      "subtotal": 410,
+      "tax": 0,
+      "discount": 0,
+      "paymentMethod": "Cash",
+      "billType": "Cash Bill",
+      "status": "active"
+    },
+    {
+      "id": 124,
+      "billNumber": 124,
+      "billDate": "2026-09-03",
+      "createdAt": "2026-09-03T07:51:49.93+00:00",
+      "customer": "Retail Customer",
+      "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
+      "items": [
+        {
+          "id": 1788421865170,
+          "gst": 0,
+          "qty": 10,
+          "name": "A4 PAPER",
+          "price": 250,
+          "category": "Custom"
+        }
+      ],
+      "total": 2500,
+      "subtotal": 2500,
+      "tax": 0,
+      "discount": 0,
+      "paymentMethod": "Cash",
+      "billType": "Cash Bill",
+      "status": "active"
+    },
+    {
+      "id": 125,
+      "billNumber": 125,
+      "billDate": "2026-09-03",
+      "createdAt": "2026-09-03T08:01:15.138+00:00",
+      "customer": "Retail Customer",
+      "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
+      "items": [
+        {
+          "id": 1788422131368,
+          "gst": 0,
+          "qty": 2,
+          "name": "RABBAR BANDS",
+          "price": 250,
+          "category": "Custom"
+        },
+        {
+          "id": 1788422166039,
+          "gst": 0,
+          "qty": 5,
+          "name": "WINDO COVERS",
+          "price": 70,
+          "category": "Custom"
+        },
+        {
+          "id": 1788422437125,
+          "gst": 0,
+          "qty": 1,
+          "name": "PENCIL BOX",
+          "price": 50,
+          "category": "Custom"
+        },
+        {
+          "id": 1788422466060,
+          "gst": 0,
+          "qty": 4,
+          "name": "PVC COVERS",
+          "price": 300,
+          "category": "Custom"
+        }
+      ],
+      "total": 2100,
+      "subtotal": 2100,
+      "tax": 0,
+      "discount": 0,
+      "paymentMethod": "Cash",
+      "billType": "Cash Bill",
+      "status": "active"
+    },
+    {
+      "id": 126,
+      "billNumber": 126,
+      "billDate": "2026-09-03",
+      "createdAt": "2026-09-03T08:04:43.634+00:00",
+      "customer": "Andhra Bank",
+      "customerType": "Khata Customer",
+      "customerCompany": "",
+      "billingCompany": "",
+      "items": [
+        {
+          "id": 1788422647467,
+          "gst": 0,
+          "qty": 10,
+          "name": "A4 PAPER",
+          "price": 250,
+          "category": "Custom"
+        }
+      ],
+      "total": 2500,
+      "subtotal": 2500,
+      "tax": 0,
+      "discount": 0,
+      "paymentMethod": "Cash",
+      "billType": "Cash Bill",
+      "status": "active"
+    },
+    {
+      "id": 127,
+      "billNumber": 127,
+      "billDate": "2026-09-03",
+      "createdAt": "2026-09-03T08:07:13.242+00:00",
+      "customer": "Andhra Bank",
+      "customerType": "Khata Customer",
+      "customerCompany": "",
+      "billingCompany": "",
+      "items": [
+        {
+          "id": 1788422818929,
+          "gst": 0,
+          "qty": 10,
+          "name": "A4 PAPER",
+          "price": 250,
+          "category": "Custom"
+        }
+      ],
+      "total": 2500,
+      "subtotal": 2500,
+      "tax": 0,
+      "discount": 0,
+      "paymentMethod": "Cash",
+      "billType": "Cash Bill",
+      "status": "active"
+    },
+    {
+      "id": 128,
+      "billNumber": 128,
+      "billDate": "2026-09-03",
+      "createdAt": "2026-09-03T08:09:57.067+00:00",
+      "customer": "Andhra Bank",
+      "customerType": "Khata Customer",
+      "customerCompany": "",
+      "billingCompany": "",
+      "items": [
+        {
+          "id": 1788422938872,
+          "gst": 0,
+          "qty": 1,
+          "name": "STEPLER MISSION",
+          "price": 300,
+          "category": "Custom"
+        },
+        {
+          "id": 1788422961176,
+          "gst": 0,
+          "qty": 1,
+          "name": "STAPLER PINS",
+          "price": 180,
+          "category": "Custom"
+        }
+      ],
+      "total": 480,
+      "subtotal": 480,
+      "tax": 0,
+      "discount": 0,
+      "paymentMethod": "Cash",
+      "billType": "Cash Bill",
+      "status": "active"
+    },
+    {
+      "id": 129,
+      "billNumber": 129,
+      "billDate": "2026-09-03",
+      "createdAt": "2026-09-03T08:10:03.724+00:00",
+      "customer": "Andhra Bank",
+      "customerType": "Khata Customer",
+      "customerCompany": "",
+      "billingCompany": "",
+      "items": [
+        {
+          "id": 1788422938872,
+          "gst": 0,
+          "qty": 1,
+          "name": "STEPLER MISSION",
+          "price": 300,
+          "category": "Custom"
+        },
+        {
+          "id": 1788422961176,
+          "gst": 0,
+          "qty": 1,
+          "name": "STAPLER PINS",
+          "price": 180,
+          "category": "Custom"
+        }
+      ],
+      "total": 480,
+      "subtotal": 480,
+      "tax": 0,
+      "discount": 0,
+      "paymentMethod": "Cash",
+      "billType": "Cash Bill",
+      "status": "active"
+    },
+    {
+      "id": 130,
+      "billNumber": 130,
+      "billDate": "2026-09-03",
+      "createdAt": "2026-09-03T08:10:16.018+00:00",
+      "customer": "Andhra Bank",
+      "customerType": "Khata Customer",
+      "customerCompany": "",
+      "billingCompany": "",
+      "items": [
+        {
+          "id": 1788422938872,
+          "gst": 0,
+          "qty": 1,
+          "name": "STEPLER MISSION",
+          "price": 300,
+          "category": "Custom"
+        },
+        {
+          "id": 1788422961176,
+          "gst": 0,
+          "qty": 1,
+          "name": "STAPLER PINS",
+          "price": 180,
+          "category": "Custom"
+        }
+      ],
+      "total": 480,
+      "subtotal": 480,
+      "tax": 0,
+      "discount": 0,
+      "paymentMethod": "Cash",
+      "billType": "Cash Bill",
+      "status": "active"
+    },
+    {
+      "id": 131,
+      "billNumber": 131,
+      "billDate": "2026-09-03",
+      "createdAt": "2026-09-03T08:16:47.157+00:00",
+      "customer": "Andhra Bank",
+      "customerType": "Khata Customer",
+      "customerCompany": "",
+      "billingCompany": "",
+      "items": [
+        {
+          "id": 1788423333076,
+          "gst": 0,
+          "qty": 2,
+          "name": "PVC COVERS",
+          "price": 35,
+          "category": "Custom"
+        },
+        {
+          "id": 1788423353020,
+          "gst": 0,
+          "qty": 2,
+          "name": "PVC COVERS",
+          "price": 45,
+          "category": "Custom"
+        },
+        {
+          "id": 1788423382916,
+          "gst": 0,
+          "qty": 2,
+          "name": "A4 PAPER",
+          "price": 250,
+          "category": "Custom"
+        }
+      ],
+      "total": 660,
+      "subtotal": 660,
+      "tax": 0,
+      "discount": 0,
+      "paymentMethod": "Cash",
+      "billType": "Cash Bill",
+      "status": "active"
+    },
+    {
+      "id": 132,
+      "billNumber": 132,
+      "billDate": "2026-09-03",
+      "createdAt": "2026-09-03T08:29:40.995+00:00",
+      "customer": "Andhra Bank",
+      "customerType": "Khata Customer",
+      "customerCompany": "",
+      "billingCompany": "",
+      "items": [
+        {
+          "id": 1788423825959,
+          "gst": 0,
+          "qty": 2,
+          "name": "HAND WASH",
+          "price": 99,
+          "category": "Custom"
+        },
+        {
+          "id": 1788423862487,
+          "gst": 0,
+          "qty": 1,
+          "name": "ROOM SPRIYE",
+          "price": 180,
+          "category": "Custom"
+        },
+        {
+          "id": 1788423905776,
+          "gst": 0,
+          "qty": 4,
+          "name": "DETTOLL LIQID",
+          "price": 90,
+          "category": "Custom"
+        },
+        {
+          "id": 1788423928174,
+          "gst": 0,
+          "qty": 4,
+          "name": "FEVI STICK",
+          "price": 25,
+          "category": "Custom"
+        },
+        {
+          "id": 1788423951910,
+          "gst": 0,
+          "qty": 2,
+          "name": "NAPKINS",
+          "price": 100,
+          "category": "Custom"
+        },
+        {
+          "id": 1788423972286,
+          "gst": 0,
+          "qty": 2,
+          "name": "RIN POWDER",
+          "price": 65,
+          "category": "Custom"
+        },
+        {
+          "id": 1788424007678,
+          "gst": 0,
+          "qty": 1,
+          "name": "COLIN",
+          "price": 79,
+          "category": "Custom"
+        },
+        {
+          "id": 1788424066973,
+          "gst": 0,
+          "qty": 1,
+          "name": "HARPIC",
+          "price": 115,
+          "category": "Custom"
+        },
+        {
+          "id": 1788424085782,
+          "gst": 0,
+          "qty": 2,
+          "name": "HARPIC",
+          "price": 46,
+          "category": "Custom"
+        }
+      ],
+      "total": 1454,
+      "subtotal": 1454,
+      "tax": 0,
+      "discount": 0,
+      "paymentMethod": "Cash",
+      "billType": "Cash Bill",
+      "status": "active"
+    },
+    {
+      "id": 133,
+      "billNumber": 133,
+      "billDate": "2026-09-03",
+      "createdAt": "2026-09-03T09:43:16.308+00:00",
+      "customer": "BANK OF INDEA",
+      "customerType": "Bank",
+      "customerCompany": "",
+      "billingCompany": "",
+      "items": [
+        {
+          "id": 1788428277910,
+          "gst": 0,
+          "qty": 2,
+          "name": "fevistic",
+          "price": 50,
+          "category": "Custom"
+        },
+        {
+          "id": 1788428303518,
+          "gst": 0,
+          "qty": 50,
+          "name": "cloth covers",
+          "price": 5,
+          "category": "Custom"
+        },
+        {
+          "id": 1788428326086,
+          "gst": 0,
+          "qty": 2,
+          "name": "room fresher",
+          "price": 70,
+          "category": "Custom"
+        },
+        {
+          "id": 1788428354293,
+          "gst": 0,
+          "qty": 1,
+          "name": "windo covers",
+          "price": 70,
+          "category": "Custom"
+        },
+        {
+          "id": 1788428377196,
+          "gst": 0,
+          "qty": 1,
+          "name": "stepler pins",
+          "price": 160,
+          "category": "Custom"
+        },
+        {
+          "id": 1788428408533,
+          "gst": 0,
+          "qty": 1,
+          "name": "cello tape",
+          "price": 30,
+          "category": "Custom"
+        },
+        {
+          "id": 1788428422949,
+          "gst": 0,
+          "qty": 1,
+          "name": "pens",
+          "price": 10,
+          "category": "Custom"
+        },
+        {
+          "id": 1788428436932,
+          "gst": 0,
+          "qty": 1,
+          "name": "colin",
+          "price": 120,
+          "category": "Custom"
+        },
+        {
+          "id": 1788428464036,
+          "gst": 0,
+          "qty": 1,
+          "name": "cello tape",
+          "price": 60,
+          "category": "Custom"
+        }
+      ],
+      "total": 940,
+      "subtotal": 940,
+      "tax": 0,
+      "discount": 0,
+      "paymentMethod": "Cash",
+      "billType": "Cash Bill",
+      "status": "active"
+    },
+    {
+      "id": 134,
+      "billNumber": 134,
+      "billDate": "2026-09-03",
+      "createdAt": "2026-09-03T09:58:04.152+00:00",
+      "customer": "BANK OF INDEA",
+      "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
+      "items": [
+        {
+          "id": 1788428969623,
+          "gst": 0,
+          "qty": 1,
+          "name": "PEN BOX",
+          "price": 80,
+          "category": "Custom"
+        },
+        {
+          "id": 1788429007503,
+          "gst": 0,
+          "qty": 4,
+          "name": "FEVI STICK",
+          "price": 40,
+          "category": "Custom"
+        },
+        {
+          "id": 1788429042671,
+          "gst": 0,
+          "qty": 2,
+          "name": "PENS",
+          "price": 10,
+          "category": "Custom"
+        },
+        {
+          "id": 1788429067871,
+          "gst": 0,
+          "qty": 4,
+          "name": "PINS BOX",
+          "price": 25,
+          "category": "Custom"
+        },
+        {
+          "id": 1788429082838,
+          "gst": 0,
+          "qty": 2,
+          "name": "DOMEX",
+          "price": 10,
+          "category": "Custom"
+        },
+        {
+          "id": 1788429101310,
+          "gst": 0,
+          "qty": 2,
+          "name": "ERESER",
+          "price": 3,
+          "category": "Custom"
+        },
+        {
+          "id": 1788429222061,
+          "gst": 0,
+          "qty": 2,
+          "name": "SHAPNERS",
+          "price": 5,
+          "category": "Custom"
+        },
+        {
+          "id": 1788429308155,
+          "gst": 0,
+          "qty": 2,
+          "name": "ROOM SPERY",
+          "price": 160,
+          "category": "Custom"
+        },
+        {
+          "id": 1788429427307,
+          "gst": 0,
+          "qty": 1,
+          "name": "LEZOL",
+          "price": 125,
+          "category": "Custom"
+        },
+        {
+          "id": 1788429444611,
+          "gst": 0,
+          "qty": 1,
+          "name": "HERPIC",
+          "price": 110,
+          "category": "Custom"
+        }
+      ],
+      "total": 951,
+      "subtotal": 951,
+      "tax": 0,
+      "discount": 0,
+      "paymentMethod": "Cash",
+      "billType": "Cash Bill",
+      "status": "active"
+    },
+    {
+      "id": 135,
+      "billNumber": 135,
+      "billDate": "2026-09-03",
+      "createdAt": "2026-09-03T10:01:30.405+00:00",
+      "customer": "BANK OF INDEA",
+      "customerType": "Bank",
+      "customerCompany": "",
+      "billingCompany": "",
+      "items": [
+        {
+          "id": 1788429575258,
+          "gst": 0,
+          "qty": 4,
+          "name": "NAPE KINS",
+          "price": 40,
+          "category": "Custom"
+        },
+        {
+          "id": 1788429607338,
+          "gst": 0,
+          "qty": 1,
+          "name": "SHINE INK",
+          "price": 250,
+          "category": "Custom"
+        },
+        {
+          "id": 1788429634809,
+          "gst": 0,
+          "qty": 1,
+          "name": "COLIN",
+          "price": 120,
+          "category": "Custom"
+        },
+        {
+          "id": 1788429649417,
+          "gst": 0,
+          "qty": 1,
+          "name": "PENS",
+          "price": 80,
+          "category": "Custom"
+        }
+      ],
+      "total": 610,
+      "subtotal": 610,
+      "tax": 0,
+      "discount": 0,
+      "paymentMethod": "Cash",
+      "billType": "Cash Bill",
+      "status": "active"
+    },
+    {
+      "id": 136,
+      "billNumber": 136,
+      "billDate": "2026-09-03",
+      "createdAt": "2026-09-03T16:35:17.82+00:00",
+      "customer": "Retail Customer",
+      "customerType": "Retail Customer",
+      "customerCompany": "",
+      "billingCompany": "",
+      "items": [
+        {
+          "id": 1,
+          "gst": 0,
+          "qty": 15,
+          "name": "Dettol hand wash",
+          "price": 100,
+          "category": "Stationery"
+        },
+        {
+          "id": 10,
+          "gst": 0,
+          "qty": 16,
+          "name": "Box files",
+          "price": 120,
+          "category": "Stationery"
+        },
+        {
+          "id": 18,
+          "gst": 0,
+          "qty": 25,
+          "name": "Punching machine",
+          "price": 250,
+          "category": "Stationery"
+        },
+        {
+          "id": 31,
+          "gst": 0,
+          "qty": 50,
+          "name": "Glitter plaster",
+          "price": 40,
+          "category": "Stationery"
+        },
+        {
+          "id": 34,
+          "gst": 0,
+          "qty": 5,
+          "name": "Files rapers",
+          "price": 150,
+          "category": "Stationery"
+        },
+        {
+          "id": 37,
+          "gst": 0,
+          "qty": 3,
+          "name": "Pp cover 1kg",
+          "price": 300,
+          "category": "Stationery"
+        },
+        {
+          "id": 39,
+          "gst": 0,
+          "qty": 5,
+          "name": "Carbon double sided",
+          "price": 200,
+          "category": "Stationery"
+        },
+        {
+          "id": 38,
+          "gst": 0,
+          "qty": 5,
+          "name": "Carbon single side packet",
+          "price": 200,
+          "category": "Stationery"
+        },
+        {
+          "id": 58,
+          "gst": 0,
+          "qty": 20,
+          "name": "Gum bottle",
+          "price": 45,
+          "category": "Stationery"
+        },
+        {
+          "id": 63,
+          "gst": 0,
+          "qty": 10,
+          "name": "Rubber band 1/4kg",
+          "price": 150,
+          "category": "Stationery"
+        },
+        {
+          "id": 76,
+          "gst": 0,
+          "qty": 4,
+          "name": "Pen drive",
+          "price": 250,
+          "category": "Stationery"
+        },
+        {
+          "id": 90,
+          "gst": 0,
+          "qty": 1,
+          "name": "Cleaning stick",
+          "price": 150,
+          "category": "Stationery"
+        },
+        {
+          "id": 109,
+          "gst": 0,
+          "qty": 1,
+          "name": "Water glass",
+          "price": 60,
+          "category": "Stationery"
+        },
+        {
+          "id": 129,
+          "gst": 0,
+          "qty": 2,
+          "name": "Kinfe",
+          "price": 40,
+          "category": "Stationery"
+        }
+      ],
+      "total": 19010,
+      "subtotal": 19010,
+      "tax": 0,
+      "discount": 0,
+      "paymentMethod": "Cash",
+      "billType": "Cash Bill",
+      "status": "active"
+    },
+    {
+      "id": 137,
+      "billNumber": 137,
+      "billDate": "2026-09-07",
+      "createdAt": "2026-09-07T06:28:21.924+00:00",
+      "customer": "ADDITIONAL DISTRICT COURT GUNTUR",
+      "customerType": "Court",
+      "customerCompany": "",
+      "billingCompany": "",
+      "items": [
+        {
+          "id": 1788761349424,
+          "gst": 0,
+          "qty": 40,
+          "name": "A4",
+          "price": 250,
+          "category": "Custom"
+        },
+        {
+          "id": 1788761378735,
+          "gst": 0,
+          "qty": 15,
+          "name": "JUDGMENT PAPER A4",
+          "price": 400,
+          "category": "Custom"
+        },
+        {
+          "id": 1788761398944,
+          "gst": 0,
+          "qty": 150,
+          "name": "A4 BROWN SHEETS",
+          "price": 3,
+          "category": "Custom"
+        },
+        {
+          "id": 1788761421239,
+          "gst": 0,
+          "qty": 100,
+          "name": "A4 PIN SHEETS",
+          "price": 30,
+          "category": "Custom"
+        },
+        {
+          "id": 1788761465815,
+          "gst": 0,
+          "qty": 10,
+          "name": "STAMP PAD",
+          "price": 80,
+          "category": "Custom"
+        },
+        {
+          "id": 1788761485975,
+          "gst": 0,
+          "qty": 1,
+          "name": "INK BOTTLE",
+          "price": 80,
+          "category": "Custom"
+        },
+        {
+          "id": 1788761505471,
+          "gst": 0,
+          "qty": 4,
+          "name": "STUDY PADS",
+          "price": 300,
+          "category": "Custom"
+        },
+        {
+          "id": 1788761539366,
+          "gst": 0,
+          "qty": 2,
+          "name": "HP45 STAPLER",
+          "price": 310,
+          "category": "Custom"
+        },
+        {
+          "id": 1788761587789,
+          "gst": 0,
+          "qty": 5,
+          "name": "STAPLER PIN 10MM",
+          "price": 180,
+          "category": "Custom"
+        },
+        {
+          "id": 1788761621438,
+          "gst": 0,
+          "qty": 25,
+          "name": "GREEN REFIL",
+          "price": 25,
+          "category": "Custom"
+        },
+        {
+          "id": 1788761646582,
+          "gst": 0,
+          "qty": 10,
+          "name": "GREEN PEN",
+          "price": 50,
+          "category": "Custom"
+        },
+        {
+          "id": 1788761670629,
+          "gst": 0,
+          "qty": 5,
+          "name": "FEVI STICK",
+          "price": 50,
+          "category": "Custom"
+        },
+        {
+          "id": 1788761697948,
+          "gst": 0,
+          "qty": 5,
+          "name": "ENVELOP COVER SMALL",
+          "price": 200,
+          "category": "Custom"
+        },
+        {
+          "id": 1788761729317,
+          "gst": 0,
+          "qty": 5,
+          "name": "ENVELOP COVER BIG",
+          "price": 300,
+          "category": "Custom"
+        },
+        {
+          "id": 1788761769308,
+          "gst": 0,
+          "qty": 5,
+          "name": "ENVELOP COVER MEDIUM",
+          "price": 250,
+          "category": "Custom"
+        },
+        {
+          "id": 1788761790468,
+          "gst": 0,
+          "qty": 5,
+          "name": "FOLDING FILES",
+          "price": 100,
+          "category": "Custom"
+        },
+        {
+          "id": 1788761814141,
+          "gst": 0,
+          "qty": 4,
+          "name": "BOX FILE",
+          "price": 120,
+          "category": "Custom"
+        },
+        {
+          "id": 1788761849836,
+          "gst": 0,
+          "qty": 4,
+          "name": "GUM BOTTLE BIG",
+          "price": 60,
+          "category": "Custom"
+        },
+        {
+          "id": 1788761877244,
+          "gst": 0,
+          "qty": 2,
+          "name": "GUM BOTTLE SMALL",
+          "price": 40,
+          "category": "Custom"
+        },
+        {
+          "id": 1788761985011,
+          "gst": 0,
+          "qty": 15,
+          "name": "THREAD ROLLS",
+          "price": 80,
+          "category": "Custom"
+        },
+        {
+          "id": 1788762103306,
+          "gst": 0,
+          "qty": 10,
+          "name": "DURACEL AA BATTERY",
+          "price": 25,
+          "category": "Custom"
+        },
+        {
+          "id": 1788762133257,
+          "gst": 0,
+          "qty": 10,
+          "name": "CLOTH COVER BIG",
+          "price": 20,
+          "category": "Custom"
+        },
+        {
+          "id": 1788762157786,
+          "gst": 0,
+          "qty": 5,
+          "name": "TAPE 1 INCH",
+          "price": 20,
+          "category": "Custom"
+        },
+        {
+          "id": 1788762211274,
+          "gst": 0,
+          "qty": 2,
+          "name": "BROWN TAPE 2INCH",
+          "price": 60,
+          "category": "Custom"
+        },
+        {
+          "id": 1788762236778,
+          "gst": 0,
+          "qty": 10,
+          "name": "SHORTHAND NOTE BOOK",
+          "price": 30,
+          "category": "Custom"
+        },
+        {
+          "id": 1788762265200,
+          "gst": 0,
+          "qty": 1,
+          "name": "PUNCHING MACHINE SINGLE",
+          "price": 120,
+          "category": "Custom"
+        },
+        {
+          "id": 1788762336352,
+          "gst": 0,
+          "qty": 2,
+          "name": "COTTON TAPE",
+          "price": 50,
+          "category": "Custom"
+        },
+        {
+          "id": 1788762369215,
+          "gst": 0,
+          "qty": 5,
+          "name": "STICKY NOTE",
+          "price": 40,
+          "category": "Custom"
+        }
+      ],
+      "total": 32065,
+      "subtotal": 32065,
+      "tax": 0,
+      "discount": 0,
+      "paymentMethod": "Cash",
+      "billType": "Cash Bill",
       "status": "active"
     }
   ],
