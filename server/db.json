@@ -9802,47 +9802,6 @@
       "paymentMethod": "Cash",
       "billType": "Cash Bill",
       "status": "active"
-    },
-    {
-      "id": 138,
-      "billNumber": 1,
-      "billDate": "2026-11-22",
-      "customer": "Retail Customer",
-      "customerType": "Retail Customer",
-      "customerCompany": "",
-      "billingCompany": "",
-      "items": [
-        {
-          "id": 1,
-          "name": "Dettol hand wash",
-          "price": 100,
-          "qty": 1,
-          "category": "Stationery",
-          "gst": 0
-        },
-        {
-          "id": 5,
-          "name": "No4 book binging single rule",
-          "price": 240,
-          "qty": 1,
-          "category": "Stationery",
-          "gst": 0
-        },
-        {
-          "id": 6,
-          "name": "No1 book binging single rule",
-          "price": 60,
-          "qty": 1,
-          "category": "Stationery",
-          "gst": 0
-        }
-      ],
-      "subtotal": 400,
-      "tax": 0,
-      "total": 400,
-      "billType": "Cash Bill",
-      "paymentMethod": "Cash",
-      "createdAt": "2026-11-22T17:26:11.869Z"
     }
   ],
   "purchases": [

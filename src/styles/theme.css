@@ -185,41 +185,124 @@
 }
 
 @media print {
-  /* Hide everything in the body by default */
-  body * {
-    visibility: hidden;
-  }
-
-  /* Show only the receipt, statement, or payment history containers and their children */
-  #printable-receipt, #printable-receipt *,
-  #printable-statement, #printable-statement *,
-  #printable-payment-history, #printable-payment-history * {
-    visibility: visible !important;
-  }
-
-  /* Position the receipt, statement, and history containers perfectly for printing */
-  #printable-receipt, #printable-statement, #printable-payment-history {
-    position: absolute !important;
-    left: 0 !important;
-    top: 0 !important;
-    width: 100% !important;
+  /* Global reset for print */
+  html, body {
     margin: 0 !important;
-    padding: 15px !important;
-    box-shadow: none !important;
-    border: none !important;
-    background: white !important;
-    color: black !important;
-    max-height: none !important;
+    padding: 0 !important;
+    background: #fff !important;
+    color: #000 !important;
+    height: auto !important;
+    min-height: 100% !important;
     overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 
-  /* Hide print buttons and controls during print */
-  .no-print, .print\:hidden {
+  /* Hide app shell, sidebar, topbar, buttons and screen-only controls */
+  aside, header, nav, .no-print, .print\:hidden,
+  button, input, select, textarea {
     display: none !important;
   }
 
-  /* Remove backgrounds on body if any */
-  body {
+  /* Reset outer application wrappers so they flow naturally across pages */
+  #root,
+  #root > div,
+  .flex-1,
+  .h-screen,
+  .overflow-hidden,
+  .overflow-y-auto {
+    height: auto !important;
+    min-height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    display: block !important;
+    position: static !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
     background: transparent !important;
+  }
+
+  /* Printable containers take normal flow for seamless automatic pagination */
+  #printable-receipt, #printable-statement, #printable-payment-history {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+    padding: 2mm 4mm !important;
+    box-shadow: none !important;
+    border: none !important;
+    background: #fff !important;
+    color: #000 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Thermal printer compact layout */
+  .thermal-receipt,
+  #printable-receipt.thermal-receipt {
+    padding: 1mm 2mm !important;
+    font-size: 8px !important;
+    max-width: 100% !important;
+  }
+
+  /* Table layout and automatic pagination */
+  #printable-receipt table.receipt-table,
+  #printable-receipt table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    page-break-inside: auto !important;
+    break-inside: auto !important;
+  }
+
+  #printable-receipt thead {
+    display: table-header-group !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    break-after: avoid !important;
+  }
+
+  #printable-receipt thead tr {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  #printable-receipt tbody {
+    display: table-row-group !important;
+  }
+
+  /* Prevent individual item rows from splitting between pages */
+  #printable-receipt tbody tr,
+  .receipt-item-row {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    page-break-after: auto !important;
+    break-after: auto !important;
+    border-top: none !important;
+    border-bottom: none !important;
+  }
+
+  /* NO horizontal lines between individual rows */
+  #printable-receipt tbody tr td,
+  .receipt-item-row td {
+    border-top: none !important;
+    border-bottom: none !important;
+    border-left: none !important;
+    border-right: none !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  /* Keep logical blocks together */
+  .receipt-header-block,
+  .receipt-title-block,
+  .receipt-info-block,
+  .receipt-bottom-block,
+  .receipt-summary-block,
+  .receipt-footer-block {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
   }
 }

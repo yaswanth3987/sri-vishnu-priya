@@ -6876,8 +6876,44 @@ function ReceiptScreen({ receiptData, saleStatus, settings, onBack }: {
   // Hide payment on Challan or Quotation
   const showPayment = !(isChallan || isQuotation || isProforma);
 
+  // Testing & preview items generator (5, 20, 50 items)
+  const [demoItemCount, setDemoItemCount] = useState<number | null>(null);
+
+  const sampleProducts = [
+    { name: "Classmate Long Notebook (200 Pages)", price: 55, gst: 12 },
+    { name: "Cello Butterflow Blue Ball Pen", price: 10, gst: 18 },
+    { name: "A4 JK Copier Paper Ream (500 Sheets)", price: 340, gst: 18 },
+    { name: "Camel Poster Colours (12 Shades Box)", price: 180, gst: 18 },
+    { name: "Doms Neon Dust-Free Eraser Pack", price: 30, gst: 12 },
+    { name: "Nataraj 621 Bold Pencils (Pack of 10)", price: 60, gst: 12 },
+    { name: "Fevicol MR Squeezy Bottle (100g)", price: 45, gst: 18 },
+    { name: "Kangaro Stapler No. 10 with Pins", price: 85, gst: 18 },
+    { name: "Oddy Sticky Notes 3x3 (Yellow)", price: 40, gst: 18 },
+    { name: "Faber-Castell Textliner Highlighter", price: 25, gst: 18 },
+    { name: "Navneet Drawing Book (36 Pages)", price: 50, gst: 12 },
+    { name: "Kores Whiteboard Marker (Black)", price: 35, gst: 18 },
+    { name: "Maped Precision Geometry Box", price: 120, gst: 18 },
+    { name: "Solo Clear Document Folder File", price: 65, gst: 18 },
+    { name: "Casio MJ-120D Desktop Calculator", price: 480, gst: 18 },
+  ];
+
+  const effectiveItems = useMemo(() => {
+    if (demoItemCount === null) return receipt.items || [];
+    return Array.from({ length: demoItemCount }, (_, idx) => {
+      const sp = sampleProducts[idx % sampleProducts.length];
+      return {
+        id: idx + 1,
+        name: `${sp.name}${demoItemCount > 15 ? ` #${idx + 1}` : ""}`,
+        price: sp.price,
+        qty: (idx % 3) + 1,
+        category: "Stationery",
+        gst: sp.gst,
+      };
+    });
+  }, [demoItemCount, receipt.items]);
+
   // Re-calculate totals with NaN guards
-  const items = (receipt.items || []).map((item) => ({
+  const items = effectiveItems.map((item) => ({
     name: item.name || "Unknown Item",
     qty: Number(item.qty) || 0,
     rate: Number(item.price) || 0,
@@ -7056,18 +7092,59 @@ function ReceiptScreen({ receiptData, saleStatus, settings, onBack }: {
                 />
                 <p className="text-[10px] text-gray-500 mt-1">Displayed: <strong>{editTime}</strong></p>
               </div>
+
+              {/* Quick Layout Test Buttons (5, 20, 50 Items) */}
+              <div className="sm:col-span-4 pt-2 border-t border-amber-200 flex items-center gap-2 flex-wrap">
+                <span className="text-xs font-bold text-amber-900">Test Multi-Page Layout:</span>
+                <button
+                  type="button"
+                  onClick={() => setDemoItemCount(5)}
+                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
+                    demoItemCount === 5 ? "bg-blue-600 text-white shadow-sm" : "bg-white border border-amber-300 text-amber-900 hover:bg-amber-100"
+                  }`}
+                >
+                  5 Items (1 Page)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDemoItemCount(20)}
+                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
+                    demoItemCount === 20 ? "bg-blue-600 text-white shadow-sm" : "bg-white border border-amber-300 text-amber-900 hover:bg-amber-100"
+                  }`}
+                >
+                  20 Items (2 Pages)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDemoItemCount(50)}
+                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
+                    demoItemCount === 50 ? "bg-blue-600 text-white shadow-sm" : "bg-white border border-amber-300 text-amber-900 hover:bg-amber-100"
+                  }`}
+                >
+                  50 Items (Multi-Page)
+                </button>
+                {demoItemCount !== null && (
+                  <button
+                    type="button"
+                    onClick={() => setDemoItemCount(null)}
+                    className="px-3 py-1 rounded-lg text-xs font-bold bg-gray-200 text-gray-800 hover:bg-gray-300 ml-auto"
+                  >
+                    Reset to Actual Bill
+                  </button>
+                )}
+              </div>
             </div>
-            <p className="text-[10px] text-amber-700 mt-2">⚠️ Changes are for this print only and will not be saved to the database.</p>
+            <p className="text-[10px] text-amber-700 mt-2">⚠️ Changes and test items are for preview/print only and will not affect the database.</p>
           </div>
         )}
 
         <div className="text-xs text-muted-foreground mb-4 print:hidden">{saleStatus}</div>
 
         {/* Printable Container */}
-        <div id="printable-receipt" className={`bg-white border border-gray-300 shadow-xl print:shadow-none print:border-none mx-auto ${isThermal ? 'text-[8px] p-2' : 'text-[10px]'}`} style={{ fontFamily: "Inter, sans-serif" }}>
+        <div id="printable-receipt" className={`bg-white border border-gray-300 shadow-xl print:shadow-none print:border-none mx-auto ${isThermal ? 'text-[8px] p-2 thermal-receipt' : 'text-[10px] p-4'} ${layoutClass}`} style={{ fontFamily: "Inter, sans-serif" }}>
 
           {/* Header */}
-          <div className={`flex items-start gap-4 p-5 pb-4 border-b-2 border-blue-900 ${isThermal ? 'flex-col items-center text-center p-2' : ''}`}>
+          <div className={`receipt-header-block flex items-start gap-4 p-5 pb-4 border-b-2 border-blue-900 ${isThermal ? 'flex-col items-center text-center p-2' : ''}`}>
             {(rs.printLogo !== false) && (
               <div className="w-14 h-14 bg-blue-900 text-white flex items-center justify-center rounded flex-shrink-0">
                 {settings?.logo ? <img src={settings.logo} className="w-full h-full object-contain p-0.5 bg-white rounded" /> : <Tag className="w-6 h-6" />}
@@ -7084,12 +7161,12 @@ function ReceiptScreen({ receiptData, saleStatus, settings, onBack }: {
             </div>
           </div>
 
-          <div className="bg-blue-900 text-white text-center py-1 font-bold text-xs tracking-widest uppercase">
+          <div className="receipt-title-block bg-blue-900 text-white text-center py-1 font-bold text-xs tracking-widest uppercase">
             {displayTitle}
           </div>
 
           {/* Info Section */}
-          <div className="p-4 grid grid-cols-2 gap-4 text-[10px]">
+          <div className="receipt-info-block p-4 grid grid-cols-2 gap-4 text-[10px]">
             <div>
               <table className="text-gray-800 font-medium">
                 <tbody>
@@ -7113,112 +7190,115 @@ function ReceiptScreen({ receiptData, saleStatus, settings, onBack }: {
           </div>
 
           {/* Items Table */}
-          <div className="px-4 mb-4">
-            <table className="w-full border-collapse text-[10px]">
+          <div className="px-4 mb-3">
+            <table className="w-full border-collapse text-[10px] receipt-table">
               <thead>
                 <tr className="bg-gray-100 text-blue-900 font-bold border-y-2 border-blue-900">
-                  {rs.showSNo !== false && <th className="py-1 px-1 text-center w-8">S.No</th>}
-                  {rs.showItemName !== false && <th className="py-1 px-2 text-left">Item Name</th>}
-                  {rs.showQuantity !== false && <th className="py-1 px-1 text-center w-10">Qty</th>}
-                  {rs.showRate !== false && <th className="py-1 px-1 text-right w-12">Rate</th>}
-                  {(showGstBreakdown && rs.showGstPercent !== false) && <th className="py-1 px-1 text-center w-12">GST%</th>}
-                  {rs.showAmount !== false && <th className="py-1 px-1 text-right w-16">Amount</th>}
+                  {rs.showSNo !== false && <th className="py-1.5 px-1 text-center w-8">S.No</th>}
+                  {rs.showItemName !== false && <th className="py-1.5 px-2 text-left">Item Name</th>}
+                  {rs.showQuantity !== false && <th className="py-1.5 px-1 text-center w-10">Qty</th>}
+                  {rs.showRate !== false && <th className="py-1.5 px-1 text-right w-12">Rate</th>}
+                  {(showGstBreakdown && rs.showGstPercent !== false) && <th className="py-1.5 px-1 text-center w-12">GST%</th>}
+                  {rs.showAmount !== false && <th className="py-1.5 px-1 text-right w-16">Amount</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
+              <tbody className="receipt-table-body border-b-2 border-blue-900">
                 {items.map((item, i) => (
-                  <tr key={i} className="text-gray-800">
-                    {rs.showSNo !== false && <td className="py-1 px-1 text-center">{i + 1}</td>}
-                    {rs.showItemName !== false && <td className="py-1 px-2 font-medium text-gray-900">{item.name}</td>}
-                    {rs.showQuantity !== false && <td className="py-1 px-1 text-center font-semibold">{item.qty}</td>}
-                    {rs.showRate !== false && <td className="py-1 px-1 text-right">{item.rate.toFixed(2)}</td>}
-                    {(showGstBreakdown && rs.showGstPercent !== false) && <td className="py-1 px-1 text-center text-gray-500">{item.gst ?? 0}%</td>}
-                    {rs.showAmount !== false && <td className="py-1 px-1 text-right font-bold">{item.amount.toFixed(2)}</td>}
+                  <tr key={i} className="text-gray-800 receipt-item-row hover:bg-gray-50/50 print:hover:bg-transparent">
+                    {rs.showSNo !== false && <td className="py-1 px-1 text-center align-top">{i + 1}</td>}
+                    {rs.showItemName !== false && <td className="py-1 px-2 font-medium text-gray-900 align-top">{item.name}</td>}
+                    {rs.showQuantity !== false && <td className="py-1 px-1 text-center font-semibold align-top">{item.qty}</td>}
+                    {rs.showRate !== false && <td className="py-1 px-1 text-right align-top">{item.rate.toFixed(2)}</td>}
+                    {(showGstBreakdown && rs.showGstPercent !== false) && <td className="py-1 px-1 text-center text-gray-500 align-top">{item.gst ?? 0}%</td>}
+                    {rs.showAmount !== false && <td className="py-1 px-1 text-right font-bold align-top">{item.amount.toFixed(2)}</td>}
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
 
-          {/* Summary & Amount in Words */}
-          <div className="px-4 flex gap-4">
-            <div className="w-[55%]">
-              {rs.showAmountInWords !== false && (
-                <div className="border border-gray-200 rounded p-2 bg-gray-50 mb-3">
-                  <p className="text-blue-900 font-bold text-[9px] mb-1">Amount in Words :</p>
-                  <p className="font-bold text-[10px] text-gray-800 leading-tight">{amountInWords(total)}</p>
-                </div>
-              )}
-              {rs.termsConditions && (
-                <div className="mb-2">
-                  <p className="text-[9px] font-bold text-gray-700">Terms & Conditions:</p>
-                  <p className="text-[9px] text-gray-600 whitespace-pre-wrap">{rs.termsConditions}</p>
-                </div>
-              )}
-            </div>
-
-            <div className="w-[45%]">
-              <table className="w-full text-[10px] font-medium text-gray-800">
-                <tbody>
-                  {rs.showSubtotal !== false && <tr><td className="py-1">Subtotal</td><td className="text-right">₹{subtotal.toFixed(2)}</td></tr>}
-                  {(rs.showSummaryDiscount !== false && discAmt > 0) && <tr><td className="py-1 text-green-700">Discount</td><td className="text-right text-green-700">- ₹{discAmt.toFixed(2)}</td></tr>}
-                  {(showGstBreakdown && rs.showTaxableAmount !== false) && <tr><td className="py-1 text-gray-500">Taxable Amount</td><td className="text-right text-gray-500">₹{taxable.toFixed(2)}</td></tr>}
-                  {showGstBreakdown && Object.entries(gstSummary).flatMap(([rateStr, data]) => {
-                    const rate = Number(rateStr);
-                    const halfRate = rate / 2;
-                    const halfTax = data.tax / 2;
-                    const res = [];
-                    if (rs.showCgst !== false) res.push(<tr key={`cgst-${rate}`}><td className="py-1 text-gray-500">CGST @ {halfRate}%</td><td className="text-right text-gray-500">₹{halfTax.toFixed(2)}</td></tr>);
-                    if (rs.showSgst !== false) res.push(<tr key={`sgst-${rate}`}><td className="py-1 text-gray-500">SGST @ {halfRate}%</td><td className="text-right text-gray-500">₹{halfTax.toFixed(2)}</td></tr>);
-                    return res;
-                  })}
-                  {(showGstBreakdown && totalGstAmount > 0 && rs.showTotalGst !== false) && (
-                    <tr><td className="py-1 font-semibold text-blue-800">Total GST</td><td className="text-right font-semibold text-blue-800">₹{totalGstAmount.toFixed(2)}</td></tr>
-                  )}
-                </tbody>
-              </table>
-              {rs.showGrandTotal !== false && (
-                <div className="border-t-2 border-blue-900 pt-2 flex items-center justify-between text-sm text-blue-900 font-black">
-                  <span>GRAND TOTAL <span className="text-[9px] font-bold text-blue-700">(Including GST)</span></span>
-                  <span className="flex items-center"><span className="mr-0.5 font-sans">₹</span>{total.toFixed(2)}</span>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Footer Signatures & Text */}
-          <div className="px-4 mt-8 flex justify-between items-end border-b border-gray-200 pb-6 mb-2">
-            <div className="w-56 text-center">
-              {/* Customer signature removed as requested */}
-            </div>
-            <div className="w-56 text-center">
-              {rs.showAuthorizedSignature !== false && (
-                <>
-                  <p className="font-bold text-blue-900 text-[10px] mb-6 tracking-wide">For {activeShop.name}</p>
-                  <div className="flex justify-center mb-1 h-8">
-                    {settings?.signature ? <img src={settings.signature} className="h-full mix-blend-multiply" /> : <div className="text-blue-900 opacity-30 text-lg" style={{ fontFamily: "cursive" }}>Sign</div>}
+          {/* Bottom Block (Totals + Words + Terms + Signatures + Thank You) */}
+          <div className="receipt-bottom-block">
+            {/* Summary & Amount in Words */}
+            <div className="px-4 flex gap-4">
+              <div className="w-[55%]">
+                {rs.showAmountInWords !== false && (
+                  <div className="border border-gray-200 rounded p-2 bg-gray-50 mb-3">
+                    <p className="text-blue-900 font-bold text-[9px] mb-1">Amount in Words :</p>
+                    <p className="font-bold text-[10px] text-gray-800 leading-tight">{amountInWords(total)}</p>
                   </div>
-                  <div className="border-t border-dashed border-gray-400 w-full mb-1"></div>
-                  <p className="font-bold text-gray-800 text-[9px]">Authorized Signature</p>
-                </>
+                )}
+                {rs.termsConditions && (
+                  <div className="mb-2">
+                    <p className="text-[9px] font-bold text-gray-700">Terms & Conditions:</p>
+                    <p className="text-[9px] text-gray-600 whitespace-pre-wrap">{rs.termsConditions}</p>
+                  </div>
+                )}
+              </div>
+
+              <div className="w-[45%]">
+                <table className="w-full text-[10px] font-medium text-gray-800">
+                  <tbody>
+                    {rs.showSubtotal !== false && <tr><td className="py-1">Subtotal</td><td className="text-right">₹{subtotal.toFixed(2)}</td></tr>}
+                    {(rs.showSummaryDiscount !== false && discAmt > 0) && <tr><td className="py-1 text-green-700">Discount</td><td className="text-right text-green-700">- ₹{discAmt.toFixed(2)}</td></tr>}
+                    {(showGstBreakdown && rs.showTaxableAmount !== false) && <tr><td className="py-1 text-gray-500">Taxable Amount</td><td className="text-right text-gray-500">₹{taxable.toFixed(2)}</td></tr>}
+                    {showGstBreakdown && Object.entries(gstSummary).flatMap(([rateStr, data]) => {
+                      const rate = Number(rateStr);
+                      const halfRate = rate / 2;
+                      const halfTax = data.tax / 2;
+                      const res = [];
+                      if (rs.showCgst !== false) res.push(<tr key={`cgst-${rate}`}><td className="py-1 text-gray-500">CGST @ {halfRate}%</td><td className="text-right text-gray-500">₹{halfTax.toFixed(2)}</td></tr>);
+                      if (rs.showSgst !== false) res.push(<tr key={`sgst-${rate}`}><td className="py-1 text-gray-500">SGST @ {halfRate}%</td><td className="text-right text-gray-500">₹{halfTax.toFixed(2)}</td></tr>);
+                      return res;
+                    })}
+                    {(showGstBreakdown && totalGstAmount > 0 && rs.showTotalGst !== false) && (
+                      <tr><td className="py-1 font-semibold text-blue-800">Total GST</td><td className="text-right font-semibold text-blue-800">₹{totalGstAmount.toFixed(2)}</td></tr>
+                    )}
+                  </tbody>
+                </table>
+                {rs.showGrandTotal !== false && (
+                  <div className="border-t-2 border-blue-900 pt-2 flex items-center justify-between text-sm text-blue-900 font-black">
+                    <span>GRAND TOTAL <span className="text-[9px] font-bold text-blue-700">(Including GST)</span></span>
+                    <span className="flex items-center"><span className="mr-0.5 font-sans">₹</span>{total.toFixed(2)}</span>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Footer Signatures & Text */}
+            <div className="px-4 mt-8 flex justify-between items-end border-b border-gray-200 pb-6 mb-2">
+              <div className="w-56 text-center">
+                {/* Customer signature removed as requested */}
+              </div>
+              <div className="w-56 text-center">
+                {rs.showAuthorizedSignature !== false && (
+                  <>
+                    <p className="font-bold text-blue-900 text-[10px] mb-6 tracking-wide">For {activeShop.name}</p>
+                    <div className="flex justify-center mb-1 h-8">
+                      {settings?.signature ? <img src={settings.signature} className="h-full mix-blend-multiply" /> : <div className="text-blue-900 opacity-30 text-lg" style={{ fontFamily: "cursive" }}>Sign</div>}
+                    </div>
+                    <div className="border-t border-dashed border-gray-400 w-full mb-1"></div>
+                    <p className="font-bold text-gray-800 text-[9px]">Authorized Signature</p>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {/* Bottom Message */}
+            <div className="text-center pb-4">
+              {(rs.showThankYou !== false && rs.thankYouMessage) && (
+                <p className="text-[12px] font-bold text-blue-900 uppercase tracking-widest">{rs.thankYouMessage}</p>
+              )}
+              {(rs.showThankYou !== false && !rs.thankYouMessage) && (
+                <p className="text-[12px] font-bold text-blue-900 uppercase tracking-widest">Thank You For Your Purchase</p>
+              )}
+              {rs.footerText && (
+                <p className="text-[10px] text-gray-600 mt-0.5">{rs.footerText}</p>
+              )}
+              {!rs.footerText && rs.showThankYou !== false && (
+                <p className="text-[10px] text-gray-600 mt-0.5">Visit Again</p>
               )}
             </div>
-          </div>
-
-          {/* Bottom Message */}
-          <div className="text-center pb-4">
-            {(rs.showThankYou !== false && rs.thankYouMessage) && (
-              <p className="text-[12px] font-bold text-blue-900 uppercase tracking-widest">{rs.thankYouMessage}</p>
-            )}
-            {(rs.showThankYou !== false && !rs.thankYouMessage) && (
-              <p className="text-[12px] font-bold text-blue-900 uppercase tracking-widest">Thank You For Your Purchase</p>
-            )}
-            {rs.footerText && (
-              <p className="text-[10px] text-gray-600 mt-0.5">{rs.footerText}</p>
-            )}
-            {!rs.footerText && rs.showThankYou !== false && (
-              <p className="text-[10px] text-gray-600 mt-0.5">Visit Again</p>
-            )}
           </div>
         </div>
       </div>

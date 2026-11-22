@@ -5,6 +5,7 @@
 
 @media print {
   @page {
-    margin: 0;
+    size: auto;
+    margin: 6mm 8mm 6mm 8mm;
   }
 }
