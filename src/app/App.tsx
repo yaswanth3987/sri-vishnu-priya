@@ -7093,35 +7093,53 @@ function ReceiptScreen({ receiptData, saleStatus, settings, onBack }: {
                 <p className="text-[10px] text-gray-500 mt-1">Displayed: <strong>{editTime}</strong></p>
               </div>
 
-              {/* Quick Layout Test Buttons (5, 20, 50 Items) */}
+              {/* Quick Layout Test Buttons (5 Scenarios: 1-page, boundary, totals moved, 2-page, 3-page) */}
               <div className="sm:col-span-4 pt-2 border-t border-amber-200 flex items-center gap-2 flex-wrap">
                 <span className="text-xs font-bold text-amber-900">Test Multi-Page Layout:</span>
                 <button
                   type="button"
                   onClick={() => setDemoItemCount(5)}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
+                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
                     demoItemCount === 5 ? "bg-blue-600 text-white shadow-sm" : "bg-white border border-amber-300 text-amber-900 hover:bg-amber-100"
                   }`}
                 >
-                  5 Items (1 Page)
+                  1. 5 Items (1 Page)
                 </button>
                 <button
                   type="button"
-                  onClick={() => setDemoItemCount(20)}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
-                    demoItemCount === 20 ? "bg-blue-600 text-white shadow-sm" : "bg-white border border-amber-300 text-amber-900 hover:bg-amber-100"
+                  onClick={() => setDemoItemCount(16)}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
+                    demoItemCount === 16 ? "bg-blue-600 text-white shadow-sm" : "bg-white border border-amber-300 text-amber-900 hover:bg-amber-100"
                   }`}
                 >
-                  20 Items (2 Pages)
+                  2. Page Boundary (16 Items)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDemoItemCount(18)}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
+                    demoItemCount === 18 ? "bg-blue-600 text-white shadow-sm" : "bg-white border border-amber-300 text-amber-900 hover:bg-amber-100"
+                  }`}
+                >
+                  3. Totals Move to Page 2 (18 Items)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDemoItemCount(25)}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
+                    demoItemCount === 25 ? "bg-blue-600 text-white shadow-sm" : "bg-white border border-amber-300 text-amber-900 hover:bg-amber-100"
+                  }`}
+                >
+                  4. 25 Items (2 Pages)
                 </button>
                 <button
                   type="button"
                   onClick={() => setDemoItemCount(50)}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
+                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
                     demoItemCount === 50 ? "bg-blue-600 text-white shadow-sm" : "bg-white border border-amber-300 text-amber-900 hover:bg-amber-100"
                   }`}
                 >
-                  50 Items (Multi-Page)
+                  5. 50 Items (3 Pages)
                 </button>
                 {demoItemCount !== null && (
                   <button
@@ -7214,6 +7232,11 @@ function ReceiptScreen({ receiptData, saleStatus, settings, onBack }: {
                   </tr>
                 ))}
               </tbody>
+              <tfoot className="receipt-table-spacer print:table-footer-group hidden print:table-footer-group">
+                <tr>
+                  <td colSpan={6} style={{ height: "3mm", padding: 0, margin: 0, border: "none" }}></td>
+                </tr>
+              </tfoot>
             </table>
           </div>
 

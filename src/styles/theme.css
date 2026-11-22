@@ -273,6 +273,20 @@
     display: table-row-group !important;
   }
 
+  /* Bottom buffer on every page so items never cut off or touch bottom edge */
+  #printable-receipt tfoot.receipt-table-spacer {
+    display: table-footer-group !important;
+    height: 3mm !important;
+  }
+
+  #printable-receipt tfoot.receipt-table-spacer tr td {
+    height: 3mm !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    background: transparent !important;
+  }
+
   /* Prevent individual item rows from splitting between pages */
   #printable-receipt tbody tr,
   .receipt-item-row {
@@ -284,7 +298,7 @@
     border-bottom: none !important;
   }
 
-  /* NO horizontal lines between individual rows */
+  /* STRICT: NO horizontal lines between individual rows */
   #printable-receipt tbody tr td,
   .receipt-item-row td {
     border-top: none !important;
@@ -295,7 +309,7 @@
     break-inside: avoid !important;
   }
 
-  /* Keep logical blocks together */
+  /* Keep Grand Total, summary, and authorized signature together on final page */
   .receipt-header-block,
   .receipt-title-block,
   .receipt-info-block,
