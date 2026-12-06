@@ -184,15 +184,729 @@
   }
 }
 
+/* ─── Responsive Paper Profiles for Invoice Screen Preview & Print ─────────── */
+#printable-receipt.svp-invoice {
+  box-sizing: border-box;
+  background: #ffffff;
+  color: #111827;
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+}
+
+#printable-receipt.svp-invoice .receipt-shop-name {
+  line-height: 1.15;
+}
+
+/* A4 Paper (210mm x 297mm, printable width 194mm) */
+#printable-receipt.svp-invoice.paper-a4 {
+  width: 210mm;
+  max-width: 100%;
+  padding: 7mm 8mm;
+  font-size: 10px;
+}
+#printable-receipt.svp-invoice.paper-a4 .receipt-header-block {
+  padding: 6px 4px 8px;
+  gap: 12px;
+}
+#printable-receipt.svp-invoice.paper-a4 .receipt-logo-box {
+  width: 48px;
+  height: 48px;
+}
+#printable-receipt.svp-invoice.paper-a4 .receipt-shop-name {
+  font-size: 17px;
+}
+#printable-receipt.svp-invoice.paper-a4 .receipt-shop-sub,
+#printable-receipt.svp-invoice.paper-a4 .receipt-shop-meta {
+  font-size: 9.5px;
+  line-height: 1.3;
+}
+#printable-receipt.svp-invoice.paper-a4 .receipt-title-block {
+  padding: 4px 8px;
+  font-size: 11px;
+}
+#printable-receipt.svp-invoice.paper-a4 .receipt-info-block {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 8px 4px;
+  font-size: 9.5px;
+}
+#printable-receipt.svp-invoice.paper-a4 .receipt-table-wrap {
+  padding: 0 4px;
+  margin-bottom: 6px;
+}
+#printable-receipt.svp-invoice.paper-a4 table.receipt-table thead th {
+  padding: 5px 5px;
+  font-size: 9.5px;
+}
+#printable-receipt.svp-invoice.paper-a4 table.receipt-table tbody td {
+  padding: 3.5px 5px;
+  font-size: 9.5px;
+  line-height: 1.32;
+}
+#printable-receipt.svp-invoice.paper-a4 .receipt-summary-grid {
+  display: flex;
+  flex-direction: row;
+  gap: 14px;
+  padding: 4px 4px 2px;
+}
+#printable-receipt.svp-invoice.paper-a4 .receipt-words-col {
+  width: 54%;
+}
+#printable-receipt.svp-invoice.paper-a4 .receipt-totals-col {
+  width: 46%;
+}
+#printable-receipt.svp-invoice.paper-a4 .receipt-totals-table {
+  font-size: 9.5px;
+}
+#printable-receipt.svp-invoice.paper-a4 .receipt-totals-table td {
+  padding: 2px 0;
+}
+#printable-receipt.svp-invoice.paper-a4 .receipt-grand-total {
+  padding-top: 5px;
+  font-size: 13px;
+}
+#printable-receipt.svp-invoice.paper-a4 .receipt-sign-row {
+  padding: 10px 4px 6px;
+  margin-top: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+#printable-receipt.svp-invoice.paper-a4 .receipt-sign-box {
+  width: 190px;
+  text-align: center;
+}
+#printable-receipt.svp-invoice.paper-a4 .receipt-sign-img-wrap {
+  height: 28px;
+}
+#printable-receipt.svp-invoice.paper-a4 .receipt-thankyou-block {
+  padding: 4px 4px 2px;
+}
+
+/* A4 Adaptive Density Tiers (auto-applied for larger item counts) */
+#printable-receipt.svp-invoice.paper-a4.density-compact .receipt-header-block {
+  padding: 4px 4px 5px;
+  gap: 10px;
+}
+#printable-receipt.svp-invoice.paper-a4.density-compact .receipt-logo-box {
+  width: 40px;
+  height: 40px;
+}
+#printable-receipt.svp-invoice.paper-a4.density-compact .receipt-shop-name {
+  font-size: 15.5px;
+}
+#printable-receipt.svp-invoice.paper-a4.density-compact .receipt-shop-sub,
+#printable-receipt.svp-invoice.paper-a4.density-compact .receipt-shop-meta {
+  font-size: 9px;
+  line-height: 1.22;
+}
+#printable-receipt.svp-invoice.paper-a4.density-compact .receipt-title-block {
+  padding: 3px 6px;
+  font-size: 10px;
+}
+#printable-receipt.svp-invoice.paper-a4.density-compact .receipt-info-block {
+  padding: 5px 4px;
+  font-size: 9px;
+}
+#printable-receipt.svp-invoice.paper-a4.density-compact .receipt-table-wrap {
+  margin-bottom: 4px;
+}
+#printable-receipt.svp-invoice.paper-a4.density-compact table.receipt-table thead th {
+  padding: 3.5px 4px;
+  font-size: 9px;
+}
+#printable-receipt.svp-invoice.paper-a4.density-compact table.receipt-table tbody td {
+  padding: 2.25px 4px;
+  font-size: 9px;
+  line-height: 1.22;
+}
+#printable-receipt.svp-invoice.paper-a4.density-compact .receipt-summary-grid {
+  padding: 2px 4px;
+}
+#printable-receipt.svp-invoice.paper-a4.density-compact .receipt-totals-table {
+  font-size: 9px;
+}
+#printable-receipt.svp-invoice.paper-a4.density-compact .receipt-totals-table td {
+  padding: 1.5px 0;
+}
+#printable-receipt.svp-invoice.paper-a4.density-compact .receipt-grand-total {
+  padding-top: 4px;
+  font-size: 12px;
+}
+#printable-receipt.svp-invoice.paper-a4.density-compact .receipt-sign-row {
+  padding: 5px 4px 3px;
+  margin-top: 4px;
+}
+#printable-receipt.svp-invoice.paper-a4.density-compact .receipt-sign-img-wrap {
+  height: 22px;
+}
+#printable-receipt.svp-invoice.paper-a4.density-compact .receipt-thankyou-block {
+  padding: 2px 4px 1px;
+}
+
+#printable-receipt.svp-invoice.paper-a4.density-tight .receipt-header-block {
+  padding: 3px 4px 4px;
+  gap: 8px;
+}
+#printable-receipt.svp-invoice.paper-a4.density-tight .receipt-logo-box {
+  width: 34px;
+  height: 34px;
+}
+#printable-receipt.svp-invoice.paper-a4.density-tight .receipt-shop-name {
+  font-size: 14px;
+}
+#printable-receipt.svp-invoice.paper-a4.density-tight .receipt-shop-sub,
+#printable-receipt.svp-invoice.paper-a4.density-tight .receipt-shop-meta {
+  font-size: 8.5px;
+  line-height: 1.18;
+}
+#printable-receipt.svp-invoice.paper-a4.density-tight .receipt-title-block {
+  padding: 2px 6px;
+  font-size: 9.5px;
+}
+#printable-receipt.svp-invoice.paper-a4.density-tight .receipt-info-block {
+  padding: 4px 4px;
+  font-size: 8.5px;
+}
+#printable-receipt.svp-invoice.paper-a4.density-tight .receipt-table-wrap {
+  margin-bottom: 3px;
+}
+#printable-receipt.svp-invoice.paper-a4.density-tight table.receipt-table thead th {
+  padding: 2.5px 4px;
+  font-size: 8.5px;
+}
+#printable-receipt.svp-invoice.paper-a4.density-tight table.receipt-table tbody td {
+  padding: 1.5px 4px;
+  font-size: 8.5px;
+  line-height: 1.16;
+}
+#printable-receipt.svp-invoice.paper-a4.density-tight .receipt-summary-grid {
+  padding: 2px 4px 1px;
+}
+#printable-receipt.svp-invoice.paper-a4.density-tight .receipt-totals-table {
+  font-size: 8.5px;
+}
+#printable-receipt.svp-invoice.paper-a4.density-tight .receipt-totals-table td {
+  padding: 1px 0;
+}
+#printable-receipt.svp-invoice.paper-a4.density-tight .receipt-grand-total {
+  padding-top: 3px;
+  font-size: 11px;
+}
+#printable-receipt.svp-invoice.paper-a4.density-tight .receipt-sign-row {
+  padding: 3px 4px 2px;
+  margin-top: 2px;
+}
+#printable-receipt.svp-invoice.paper-a4.density-tight .receipt-sign-img-wrap {
+  height: 18px;
+}
+#printable-receipt.svp-invoice.paper-a4.density-tight .receipt-thankyou-block {
+  padding: 2px 4px 0;
+}
+#printable-receipt.svp-invoice.paper-a4.density-tight .receipt-thankyou-title {
+  font-size: 9.5px;
+}
+#printable-receipt.svp-invoice.paper-a4.density-tight .receipt-thankyou-sub {
+  font-size: 8px;
+}
+
+/* A5 Paper (148mm x 210mm, printable width 138mm) */
+#printable-receipt.svp-invoice.paper-a5 {
+  width: 148mm;
+  max-width: 100%;
+  padding: 4mm 5mm;
+  font-size: 9px;
+}
+#printable-receipt.svp-invoice.paper-a5 .receipt-header-block {
+  padding: 4px 2px 6px;
+  gap: 10px;
+}
+#printable-receipt.svp-invoice.paper-a5 .receipt-logo-box {
+  width: 36px;
+  height: 36px;
+}
+#printable-receipt.svp-invoice.paper-a5 .receipt-shop-name {
+  font-size: 13.5px;
+}
+#printable-receipt.svp-invoice.paper-a5 .receipt-shop-sub,
+#printable-receipt.svp-invoice.paper-a5 .receipt-shop-meta {
+  font-size: 8.5px;
+  line-height: 1.25;
+  margin-top: 2px;
+}
+#printable-receipt.svp-invoice.paper-a5 .receipt-title-block {
+  padding: 2.5px 6px;
+  font-size: 9.5px;
+}
+#printable-receipt.svp-invoice.paper-a5 .receipt-info-block {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 5px 2px;
+  font-size: 8.5px;
+  line-height: 1.25;
+}
+#printable-receipt.svp-invoice.paper-a5 .receipt-info-block td {
+  padding-bottom: 1.5px;
+}
+#printable-receipt.svp-invoice.paper-a5 .receipt-table-wrap {
+  padding: 0 2px;
+  margin-bottom: 4px;
+}
+#printable-receipt.svp-invoice.paper-a5 table.receipt-table thead th {
+  padding: 3.5px 4px;
+  font-size: 8.5px;
+}
+#printable-receipt.svp-invoice.paper-a5 table.receipt-table tbody td {
+  padding: 2.5px 4px;
+  font-size: 8.5px;
+  line-height: 1.25;
+}
+#printable-receipt.svp-invoice.paper-a5 .receipt-summary-grid {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  padding: 3px 2px 2px;
+}
+#printable-receipt.svp-invoice.paper-a5 .receipt-words-col {
+  width: 52%;
+}
+#printable-receipt.svp-invoice.paper-a5 .receipt-totals-col {
+  width: 48%;
+}
+#printable-receipt.svp-invoice.paper-a5 .receipt-totals-table {
+  font-size: 8.5px;
+}
+#printable-receipt.svp-invoice.paper-a5 .receipt-totals-table td {
+  padding: 1.5px 0;
+}
+#printable-receipt.svp-invoice.paper-a5 .receipt-grand-total {
+  padding-top: 4px;
+  font-size: 11px;
+}
+#printable-receipt.svp-invoice.paper-a5 .receipt-sign-row {
+  padding: 5px 2px 4px;
+  margin-top: 4px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+#printable-receipt.svp-invoice.paper-a5 .receipt-sign-box {
+  width: 155px;
+  text-align: center;
+}
+#printable-receipt.svp-invoice.paper-a5 .receipt-sign-title {
+  font-size: 8.5px;
+  margin-bottom: 2px;
+}
+#printable-receipt.svp-invoice.paper-a5 .receipt-sign-img-wrap {
+  height: 22px;
+}
+#printable-receipt.svp-invoice.paper-a5 .receipt-thankyou-block {
+  padding: 3px 2px 1px;
+}
+#printable-receipt.svp-invoice.paper-a5 .receipt-thankyou-title {
+  font-size: 9.5px;
+}
+#printable-receipt.svp-invoice.paper-a5 .receipt-thankyou-sub {
+  font-size: 8px;
+}
+
+/* A5 Adaptive Density Tiers (keep all items + totals + signature on 1 page whenever possible) */
+#printable-receipt.svp-invoice.paper-a5.density-compact .receipt-header-block {
+  padding: 3px 2px 4px;
+  gap: 8px;
+}
+#printable-receipt.svp-invoice.paper-a5.density-compact .receipt-logo-box {
+  width: 30px;
+  height: 30px;
+}
+#printable-receipt.svp-invoice.paper-a5.density-compact .receipt-shop-name {
+  font-size: 12.5px;
+}
+#printable-receipt.svp-invoice.paper-a5.density-compact .receipt-shop-sub,
+#printable-receipt.svp-invoice.paper-a5.density-compact .receipt-shop-meta {
+  font-size: 8px;
+  line-height: 1.18;
+  margin-top: 1px;
+}
+#printable-receipt.svp-invoice.paper-a5.density-compact .receipt-title-block {
+  padding: 2px 5px;
+  font-size: 9px;
+}
+#printable-receipt.svp-invoice.paper-a5.density-compact .receipt-info-block {
+  padding: 3.5px 2px;
+  font-size: 8px;
+  line-height: 1.18;
+}
+#printable-receipt.svp-invoice.paper-a5.density-compact .receipt-info-block td {
+  padding-bottom: 1px;
+}
+#printable-receipt.svp-invoice.paper-a5.density-compact .receipt-table-wrap {
+  margin-bottom: 3px;
+}
+#printable-receipt.svp-invoice.paper-a5.density-compact table.receipt-table thead th {
+  padding: 2.5px 3px;
+  font-size: 8px;
+}
+#printable-receipt.svp-invoice.paper-a5.density-compact table.receipt-table tbody td {
+  padding: 1.75px 3px;
+  font-size: 8px;
+  line-height: 1.18;
+}
+#printable-receipt.svp-invoice.paper-a5.density-compact .receipt-summary-grid {
+  padding: 2px 2px 1px;
+  gap: 8px;
+}
+#printable-receipt.svp-invoice.paper-a5.density-compact .receipt-totals-table {
+  font-size: 8px;
+}
+#printable-receipt.svp-invoice.paper-a5.density-compact .receipt-totals-table td {
+  padding: 1px 0;
+}
+#printable-receipt.svp-invoice.paper-a5.density-compact .receipt-grand-total {
+  padding-top: 3px;
+  font-size: 10.5px;
+}
+#printable-receipt.svp-invoice.paper-a5.density-compact .receipt-sign-row {
+  padding: 3px 2px 2px;
+  margin-top: 2px;
+}
+#printable-receipt.svp-invoice.paper-a5.density-compact .receipt-sign-title {
+  font-size: 8px;
+  margin-bottom: 1px;
+}
+#printable-receipt.svp-invoice.paper-a5.density-compact .receipt-sign-img-wrap {
+  height: 18px;
+}
+#printable-receipt.svp-invoice.paper-a5.density-compact .receipt-thankyou-block {
+  padding: 2px 2px 0;
+}
+#printable-receipt.svp-invoice.paper-a5.density-compact .receipt-thankyou-title {
+  font-size: 8.5px;
+}
+#printable-receipt.svp-invoice.paper-a5.density-compact .receipt-thankyou-sub {
+  font-size: 7.5px;
+}
+
+#printable-receipt.svp-invoice.paper-a5.density-tight .receipt-header-block {
+  padding: 2px 2px 3px;
+  gap: 6px;
+}
+#printable-receipt.svp-invoice.paper-a5.density-tight .receipt-logo-box {
+  width: 26px;
+  height: 26px;
+}
+#printable-receipt.svp-invoice.paper-a5.density-tight .receipt-shop-name {
+  font-size: 11.5px;
+}
+#printable-receipt.svp-invoice.paper-a5.density-tight .receipt-shop-sub,
+#printable-receipt.svp-invoice.paper-a5.density-tight .receipt-shop-meta {
+  font-size: 7.5px;
+  line-height: 1.15;
+  margin-top: 1px;
+}
+#printable-receipt.svp-invoice.paper-a5.density-tight .receipt-title-block {
+  padding: 1.5px 4px;
+  font-size: 8.5px;
+}
+#printable-receipt.svp-invoice.paper-a5.density-tight .receipt-info-block {
+  padding: 2.5px 2px;
+  font-size: 7.5px;
+  line-height: 1.15;
+}
+#printable-receipt.svp-invoice.paper-a5.density-tight .receipt-info-block td {
+  padding-bottom: 0.5px;
+}
+#printable-receipt.svp-invoice.paper-a5.density-tight .receipt-table-wrap {
+  margin-bottom: 2px;
+}
+#printable-receipt.svp-invoice.paper-a5.density-tight table.receipt-table thead th {
+  padding: 2px 3px;
+  font-size: 7.5px;
+}
+#printable-receipt.svp-invoice.paper-a5.density-tight table.receipt-table tbody td {
+  padding: 1.25px 3px;
+  font-size: 7.5px;
+  line-height: 1.12;
+}
+#printable-receipt.svp-invoice.paper-a5.density-tight .receipt-summary-grid {
+  padding: 1.5px 2px 1px;
+  gap: 8px;
+}
+#printable-receipt.svp-invoice.paper-a5.density-tight .receipt-totals-table {
+  font-size: 7.5px;
+}
+#printable-receipt.svp-invoice.paper-a5.density-tight .receipt-totals-table td {
+  padding: 0.75px 0;
+}
+#printable-receipt.svp-invoice.paper-a5.density-tight .receipt-grand-total {
+  padding-top: 2px;
+  font-size: 10px;
+}
+#printable-receipt.svp-invoice.paper-a5.density-tight .receipt-sign-row {
+  padding: 2px 2px 1px;
+  margin-top: 1px;
+}
+#printable-receipt.svp-invoice.paper-a5.density-tight .receipt-sign-title {
+  font-size: 7.5px;
+  margin-bottom: 1px;
+}
+#printable-receipt.svp-invoice.paper-a5.density-tight .receipt-sign-img-wrap {
+  height: 15px;
+}
+#printable-receipt.svp-invoice.paper-a5.density-tight .receipt-thankyou-block {
+  padding: 1.5px 2px 0;
+}
+#printable-receipt.svp-invoice.paper-a5.density-tight .receipt-thankyou-title {
+  font-size: 8px;
+}
+#printable-receipt.svp-invoice.paper-a5.density-tight .receipt-thankyou-sub {
+  font-size: 7px;
+}
+
+/* Thermal 80mm Paper (80mm roll, printable width ~75mm) */
+#printable-receipt.svp-invoice.paper-80mm {
+  width: 80mm;
+  max-width: 100%;
+  padding: 2mm 2.5mm;
+  font-size: 8.5px;
+}
+#printable-receipt.svp-invoice.paper-80mm .receipt-header-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 3px 2px 5px;
+  gap: 4px;
+}
+#printable-receipt.svp-invoice.paper-80mm .receipt-logo-box {
+  width: 30px;
+  height: 30px;
+}
+#printable-receipt.svp-invoice.paper-80mm .receipt-shop-name {
+  font-size: 11.5px;
+}
+#printable-receipt.svp-invoice.paper-80mm .receipt-shop-sub,
+#printable-receipt.svp-invoice.paper-80mm .receipt-shop-meta {
+  font-size: 8px;
+  line-height: 1.2;
+  margin-top: 2px;
+}
+#printable-receipt.svp-invoice.paper-80mm .receipt-title-block {
+  padding: 2px 4px;
+  font-size: 9px;
+}
+#printable-receipt.svp-invoice.paper-80mm .receipt-info-block {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 2px;
+  font-size: 8px;
+  line-height: 1.25;
+}
+#printable-receipt.svp-invoice.paper-80mm .receipt-info-block td {
+  padding-bottom: 1px;
+}
+#printable-receipt.svp-invoice.paper-80mm .receipt-table-wrap {
+  padding: 0 1px;
+  margin-bottom: 4px;
+}
+#printable-receipt.svp-invoice.paper-80mm table.receipt-table thead th {
+  padding: 3px 2px;
+  font-size: 8px;
+  white-space: nowrap;
+}
+#printable-receipt.svp-invoice.paper-80mm table.receipt-table tbody td {
+  padding: 2.5px 2px;
+  font-size: 8px;
+  line-height: 1.25;
+}
+#printable-receipt.svp-invoice.paper-80mm .receipt-col-num {
+  white-space: nowrap;
+  width: 1%;
+}
+#printable-receipt.svp-invoice.paper-80mm .receipt-col-name {
+  width: auto;
+  word-break: break-word;
+}
+#printable-receipt.svp-invoice.paper-80mm .receipt-summary-grid {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 5px;
+  padding: 3px 2px 2px;
+}
+#printable-receipt.svp-invoice.paper-80mm .receipt-words-col,
+#printable-receipt.svp-invoice.paper-80mm .receipt-totals-col {
+  width: 100%;
+}
+#printable-receipt.svp-invoice.paper-80mm .receipt-totals-table {
+  font-size: 8px;
+}
+#printable-receipt.svp-invoice.paper-80mm .receipt-totals-table td {
+  padding: 1.5px 0;
+}
+#printable-receipt.svp-invoice.paper-80mm .receipt-grand-total {
+  padding-top: 3px;
+  font-size: 10.5px;
+}
+#printable-receipt.svp-invoice.paper-80mm .receipt-sign-row {
+  padding: 5px 2px 4px;
+  margin-top: 3px;
+  display: flex;
+  justify-content: flex-end;
+}
+#printable-receipt.svp-invoice.paper-80mm .receipt-sign-spacer {
+  display: none;
+}
+#printable-receipt.svp-invoice.paper-80mm .receipt-sign-box {
+  width: 140px;
+  max-width: 100%;
+  text-align: center;
+}
+#printable-receipt.svp-invoice.paper-80mm .receipt-sign-title {
+  font-size: 8px;
+  margin-bottom: 2px;
+}
+#printable-receipt.svp-invoice.paper-80mm .receipt-sign-img-wrap {
+  height: 18px;
+}
+#printable-receipt.svp-invoice.paper-80mm .receipt-thankyou-block {
+  padding: 3px 2px 1px;
+}
+#printable-receipt.svp-invoice.paper-80mm .receipt-thankyou-title {
+  font-size: 9px;
+}
+#printable-receipt.svp-invoice.paper-80mm .receipt-thankyou-sub {
+  font-size: 7.5px;
+}
+
+/* Thermal 58mm Paper (58mm roll, printable width ~54mm) */
+#printable-receipt.svp-invoice.paper-58mm {
+  width: 58mm;
+  max-width: 100%;
+  padding: 1.5mm 2mm;
+  font-size: 7.5px;
+}
+#printable-receipt.svp-invoice.paper-58mm .receipt-header-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 2px 1px 4px;
+  gap: 3px;
+}
+#printable-receipt.svp-invoice.paper-58mm .receipt-logo-box {
+  width: 24px;
+  height: 24px;
+}
+#printable-receipt.svp-invoice.paper-58mm .receipt-shop-name {
+  font-size: 10px;
+}
+#printable-receipt.svp-invoice.paper-58mm .receipt-shop-sub,
+#printable-receipt.svp-invoice.paper-58mm .receipt-shop-meta {
+  font-size: 7px;
+  line-height: 1.2;
+  margin-top: 1px;
+}
+#printable-receipt.svp-invoice.paper-58mm .receipt-title-block {
+  padding: 2px 3px;
+  font-size: 8px;
+}
+#printable-receipt.svp-invoice.paper-58mm .receipt-info-block {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 3px 1px;
+  font-size: 7px;
+  line-height: 1.2;
+}
+#printable-receipt.svp-invoice.paper-58mm .receipt-info-block td {
+  padding-bottom: 1px;
+}
+#printable-receipt.svp-invoice.paper-58mm .receipt-table-wrap {
+  padding: 0;
+  margin-bottom: 3px;
+}
+#printable-receipt.svp-invoice.paper-58mm table.receipt-table thead th {
+  padding: 2.5px 1.5px;
+  font-size: 7px;
+}
+#printable-receipt.svp-invoice.paper-58mm table.receipt-table tbody td {
+  padding: 2px 1.5px;
+  font-size: 7px;
+  line-height: 1.2;
+}
+#printable-receipt.svp-invoice.paper-58mm .receipt-col-num {
+  white-space: nowrap;
+  width: 1%;
+}
+#printable-receipt.svp-invoice.paper-58mm .receipt-col-name {
+  width: auto;
+  word-break: break-word;
+}
+#printable-receipt.svp-invoice.paper-58mm .receipt-summary-grid {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 4px;
+  padding: 2px 1px;
+}
+#printable-receipt.svp-invoice.paper-58mm .receipt-words-col,
+#printable-receipt.svp-invoice.paper-58mm .receipt-totals-col {
+  width: 100%;
+}
+#printable-receipt.svp-invoice.paper-58mm .receipt-totals-table {
+  font-size: 7px;
+}
+#printable-receipt.svp-invoice.paper-58mm .receipt-totals-table td {
+  padding: 1px 0;
+}
+#printable-receipt.svp-invoice.paper-58mm .receipt-grand-total {
+  padding-top: 3px;
+  font-size: 9.5px;
+}
+#printable-receipt.svp-invoice.paper-58mm .receipt-sign-row {
+  padding: 4px 1px 3px;
+  margin-top: 2px;
+  display: flex;
+  justify-content: center;
+}
+#printable-receipt.svp-invoice.paper-58mm .receipt-sign-spacer {
+  display: none;
+}
+#printable-receipt.svp-invoice.paper-58mm .receipt-sign-box {
+  width: 100%;
+  text-align: center;
+}
+#printable-receipt.svp-invoice.paper-58mm .receipt-sign-title {
+  font-size: 7px;
+  margin-bottom: 1px;
+}
+#printable-receipt.svp-invoice.paper-58mm .receipt-sign-img-wrap {
+  height: 16px;
+}
+#printable-receipt.svp-invoice.paper-58mm .receipt-thankyou-block {
+  padding: 2px 1px 1px;
+}
+#printable-receipt.svp-invoice.paper-58mm .receipt-thankyou-title {
+  font-size: 8px;
+}
+#printable-receipt.svp-invoice.paper-58mm .receipt-thankyou-sub {
+  font-size: 7px;
+}
+
 @media print {
-  /* Global reset for print */
+  /* Global reset for print — never force min-height: 100% which breaks thermal & short pages */
   html, body {
     margin: 0 !important;
     padding: 0 !important;
     background: #fff !important;
     color: #000 !important;
+    width: 100% !important;
     height: auto !important;
-    min-height: 100% !important;
+    min-height: 0 !important;
     overflow: visible !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
@@ -204,15 +918,19 @@
     display: none !important;
   }
 
-  /* Reset outer application wrappers so they flow naturally across pages */
+  /* Reset outer application wrappers so they flow naturally across pages without breaking inner flex/grid */
   #root,
   #root > div,
-  .flex-1,
-  .h-screen,
-  .overflow-hidden,
-  .overflow-y-auto {
+  #root > div > div,
+  .receipt-screen-scroll,
+  .receipt-screen-frame,
+  .h-screen:not(.svp-invoice *),
+  .overflow-hidden:not(.svp-invoice *),
+  .overflow-y-auto:not(.svp-invoice *) {
+    width: 100% !important;
+    max-width: 100% !important;
     height: auto !important;
-    min-height: auto !important;
+    min-height: 0 !important;
     max-height: none !important;
     overflow: visible !important;
     display: block !important;
@@ -224,28 +942,40 @@
     background: transparent !important;
   }
 
-  /* Printable containers take normal flow for seamless automatic pagination */
+  /* Generic printable containers (statements, payment history, modal receipts) */
   #printable-receipt, #printable-statement, #printable-payment-history {
     display: block !important;
     position: static !important;
     width: 100% !important;
     margin: 0 auto !important;
-    padding: 2mm 4mm !important;
     box-shadow: none !important;
     border: none !important;
     background: #fff !important;
     color: #000 !important;
+    height: auto !important;
+    min-height: 0 !important;
     max-height: none !important;
     overflow: visible !important;
     box-sizing: border-box !important;
   }
 
-  /* Thermal printer compact layout */
-  .thermal-receipt,
-  #printable-receipt.thermal-receipt {
-    padding: 1mm 2mm !important;
-    font-size: 8px !important;
-    max-width: 100% !important;
+  /* Invoice fills 100% of @page printable box (padding=0 because @page margins handle outer spacing) */
+  #printable-receipt.svp-invoice {
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 auto !important;
+  }
+  #printable-receipt.svp-invoice.paper-a4 {
+    max-width: 194mm !important;
+  }
+  #printable-receipt.svp-invoice.paper-a5 {
+    max-width: 138mm !important;
+  }
+  #printable-receipt.svp-invoice.paper-80mm {
+    max-width: 75mm !important;
+  }
+  #printable-receipt.svp-invoice.paper-58mm {
+    max-width: 54mm !important;
   }
 
   /* Table layout and automatic pagination */
@@ -273,20 +1003,6 @@
     display: table-row-group !important;
   }
 
-  /* Bottom buffer on every page so items never cut off or touch bottom edge */
-  #printable-receipt tfoot.receipt-table-spacer {
-    display: table-footer-group !important;
-    height: 3mm !important;
-  }
-
-  #printable-receipt tfoot.receipt-table-spacer tr td {
-    height: 3mm !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    border: none !important;
-    background: transparent !important;
-  }
-
   /* Prevent individual item rows from splitting between pages */
   #printable-receipt tbody tr,
   .receipt-item-row {
@@ -298,7 +1014,13 @@
     border-bottom: none !important;
   }
 
-  /* STRICT: NO horizontal lines between individual rows */
+  /* Intentional break before final few rows ONLY when summary+signature would otherwise be orphaned alone */
+  #printable-receipt tbody tr.receipt-row-page-break {
+    page-break-before: always !important;
+    break-before: page !important;
+  }
+
+  /* STRICT: NO horizontal lines between individual item rows */
   #printable-receipt tbody tr td,
   .receipt-item-row td {
     border-top: none !important;
@@ -309,7 +1031,7 @@
     break-inside: avoid !important;
   }
 
-  /* Keep Grand Total, summary, and authorized signature together on final page */
+  /* Keep Grand Total, summary, and authorized signature together without unnecessary blank gaps */
   .receipt-header-block,
   .receipt-title-block,
   .receipt-info-block,

@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef, useMemo, useCallback } from "react";
+import { useEffect, useLayoutEffect, useState, useRef, useMemo, useCallback } from "react";
 import {
   LayoutDashboard, ShoppingCart, Package, BarChart3, Settings,
   Users, Truck, ClipboardList, LogOut, Bell, Search, Plus,
@@ -127,6 +127,92 @@ export interface User {
     reports: boolean;
     [key: string]: boolean;
   };
+}
+
+// ─── Paper Size Configuration & Dynamic @page Synchronization ─────────────────
+interface PaperSizeProfile {
+  key: "a4" | "a5" | "80mm" | "58mm";
+  shortLabel: string;
+  sizeBadge: string;
+  pageCssSize: string;
+  marginCss: string;
+  thermalWidthMm?: number;
+}
+
+const PAPER_SIZE_PROFILES: Record<string, PaperSizeProfile> = {
+  "Inkjet / Laser (A4)": {
+    key: "a4",
+    shortLabel: "A4 (210 × 297 mm)",
+    sizeBadge: "210 × 297 mm",
+    pageCssSize: "210mm 297mm",
+    marginCss: "7mm 8mm",
+  },
+  "Inkjet / Laser (A5)": {
+    key: "a5",
+    shortLabel: "A5 (148 × 210 mm)",
+    sizeBadge: "148 × 210 mm",
+    pageCssSize: "148mm 210mm",
+    marginCss: "4mm 5mm",
+  },
+  "Thermal (80mm)": {
+    key: "80mm",
+    shortLabel: "80mm Thermal Roll",
+    sizeBadge: "80 mm Roll",
+    pageCssSize: "80mm 200mm",
+    marginCss: "2mm 2.5mm",
+    thermalWidthMm: 80,
+  },
+  "Thermal (58mm)": {
+    key: "58mm",
+    shortLabel: "58mm Thermal Roll",
+    sizeBadge: "58 mm Roll",
+    pageCssSize: "58mm 200mm",
+    marginCss: "1.5mm 2mm",
+    thermalWidthMm: 58,
+  },
+};
+
+function getPaperProfile(paperType?: string): PaperSizeProfile {
+  if (paperType && PAPER_SIZE_PROFILES[paperType]) {
+    return PAPER_SIZE_PROFILES[paperType];
+  }
+  return PAPER_SIZE_PROFILES["Inkjet / Laser (A5)"];
+}
+
+function syncDocumentPageStyle(paperType?: string, receiptEl?: HTMLElement | null): PaperSizeProfile {
+  const profile = getPaperProfile(paperType);
+  const styleId = "svp-receipt-page-style";
+  let styleEl = document.getElementById(styleId) as HTMLStyleElement | null;
+  if (!styleEl) {
+    styleEl = document.createElement("style");
+    styleEl.id = styleId;
+    document.head.appendChild(styleEl);
+  }
+
+  let sizeRule = profile.pageCssSize;
+  if (profile.thermalWidthMm) {
+    const contentPx = receiptEl?.scrollHeight || 420;
+    const measuredMm = Math.ceil((contentPx * 25.4) / 96) + 6;
+    const rollHeightMm = measuredMm <= 297 ? Math.max(85, measuredMm) : 297;
+    sizeRule = `${profile.thermalWidthMm}mm ${rollHeightMm}mm`;
+  }
+
+  // Top-level @page rule overrides static defaults reliably across Chromium print preview
+  styleEl.textContent = `@page { size: ${sizeRule}; margin: ${profile.marginCss}; }`;
+  document.documentElement.setAttribute("data-paper-size", profile.key);
+  return profile;
+}
+
+function triggerPrintWithSyncedStyles(syncFn: () => void) {
+  syncFn();
+  // Force CSSOM style/layout flush before opening browser print dialog
+  void document.documentElement.offsetHeight;
+  requestAnimationFrame(() => {
+    syncFn();
+    requestAnimationFrame(() => {
+      window.print();
+    });
+  });
 }
 
 // ─── Sample Data ──────────────────────────────────────────────────────────────
@@ -3751,7 +3837,8 @@ function KhataPaymentReceiptModal({
   onClose: () => void;
 }) {
   const handlePrint = () => {
-    window.print();
+    const targetEl = document.getElementById("printable-receipt");
+    triggerPrintWithSyncedStyles(() => syncDocumentPageStyle(settings?.printerType, targetEl));
   };
 
   return (
@@ -6829,10 +6916,11 @@ function amountInWords(num: number): string {
   return res;
 }
 
-function ReceiptScreen({ receiptData, saleStatus, settings, onBack }: {
+function ReceiptScreen({ receiptData, saleStatus, settings, onPaperSizeChange, onBack }: {
   receiptData: ReceiptData | null;
   saleStatus: string;
   settings?: AppSettings;
+  onPaperSizeChange?: (paperType: string) => void;
   onBack: () => void;
 }) {
   const receipt = receiptData ?? {
@@ -6969,16 +7057,119 @@ function ReceiptScreen({ receiptData, saleStatus, settings, onBack }: {
     }
   }, [saleStatus]);
 
-  const printType = settings?.printerType || "Inkjet / Laser (A5)";
-  const printWidths: Record<string, string> = {
-    "Thermal (80mm)": "w-[302px] print:w-[80mm]",
-    "Thermal (58mm)": "w-[219px] print:w-[58mm]",
-    "Inkjet / Laser (A4)": "w-full max-w-[794px] print:w-[210mm]",
-    "Inkjet / Laser (A5)": "w-full max-w-[560px] print:w-[148mm]",
+  const [activePaperType, setActivePaperType] = useState<string>(
+    settings?.printerType && PAPER_SIZE_PROFILES[settings.printerType]
+      ? settings.printerType
+      : "Inkjet / Laser (A5)"
+  );
+
+  useEffect(() => {
+    if (settings?.printerType && PAPER_SIZE_PROFILES[settings.printerType]) {
+      setActivePaperType(settings.printerType);
+    }
+  }, [settings?.printerType]);
+
+  const activePaper = getPaperProfile(activePaperType);
+  const isThermal = activePaper.key === "80mm" || activePaper.key === "58mm";
+  const receiptRef = useRef<HTMLDivElement>(null);
+
+  type DensityTier = "normal" | "compact" | "tight";
+  const getBaselineDensity = (itemCount: number, paperKey: PaperSizeProfile["key"]): DensityTier => {
+    if (paperKey === "a5") {
+      if (itemCount > 24) return "tight";
+      if (itemCount > 14) return "compact";
+      return "normal";
+    }
+    if (paperKey === "a4") {
+      if (itemCount > 36) return "tight";
+      if (itemCount > 22) return "compact";
+      return "normal";
+    }
+    return "normal";
   };
 
-  const layoutClass = printWidths[printType] || printWidths["Inkjet / Laser (A5)"];
-  const isThermal = printType.includes("Thermal");
+  const [densityTier, setDensityTier] = useState<DensityTier>(() =>
+    getBaselineDensity(items.length, activePaper.key)
+  );
+  const [tailBreakIdx, setTailBreakIdx] = useState<number | null>(null);
+
+  // Reset density baseline whenever item count, paper size, or GST breakdown changes
+  useLayoutEffect(() => {
+    setDensityTier(getBaselineDensity(items.length, activePaper.key));
+    setTailBreakIdx(null);
+  }, [items.length, activePaper.key, showGstBreakdown, demoItemCount]);
+
+  // Measure actual rendered height vs printable sheet height to keep invoice on 1 page
+  // whenever possible, and avoid an almost-empty final page with orphaned totals/footer
+  useLayoutEffect(() => {
+    const el = receiptRef.current;
+    const bottomEl = el?.querySelector(".receipt-bottom-block") as HTMLElement | null;
+    if (!el || !bottomEl || isThermal) {
+      if (tailBreakIdx !== null) setTailBreakIdx(null);
+      return;
+    }
+
+    const screenPadY = activePaper.key === "a4" ? 53 : 30;
+    const screenPadTop = activePaper.key === "a4" ? 26 : 15;
+    const safePagePx = activePaper.key === "a4" ? 1035 : 736;
+    const printContentH = el.scrollHeight - screenPadY;
+
+    if (printContentH > safePagePx) {
+      if (densityTier === "normal") {
+        setDensityTier("compact");
+        return;
+      }
+      if (densityTier === "compact") {
+        setDensityTier("tight");
+        return;
+      }
+    }
+
+    if (printContentH > safePagePx && items.length >= 6) {
+      const headerAndTableH = (bottomEl.getBoundingClientRect().top - el.getBoundingClientRect().top) - screenPadTop;
+      const bottomH = bottomEl.getBoundingClientRect().height;
+      const pageCountBeforeBottom = Math.floor(headerAndTableH / safePagePx);
+      const repeatedTheadOverhead = pageCountBeforeBottom * 22;
+      const usedOnPage = (headerAndTableH + repeatedTheadOverhead) % safePagePx;
+      const remainingOnPage = safePagePx - usedOnPage;
+
+      // If items fill the page just enough to kick summary+signature alone onto an empty next page,
+      // bring the final 3 rows onto that page so totals & signature always follow items cleanly.
+      if (remainingOnPage > 4 && remainingOnPage < bottomH + 14) {
+        const targetIdx = Math.max(1, items.length - 3);
+        if (tailBreakIdx !== targetIdx) {
+          setTailBreakIdx(targetIdx);
+        }
+        return;
+      }
+    }
+
+    if (tailBreakIdx !== null) setTailBreakIdx(null);
+  }, [densityTier, tailBreakIdx, items.length, activePaper.key, isThermal, showGstBreakdown, demoItemCount, editCustomerName, editInvoice]);
+
+  const syncPrintPageStyle = useCallback(() => {
+    syncDocumentPageStyle(activePaperType, receiptRef.current);
+  }, [activePaperType]);
+
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => syncPrintPageStyle());
+    const handleBeforePrint = () => syncPrintPageStyle();
+    window.addEventListener("beforeprint", handleBeforePrint);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("beforeprint", handleBeforePrint);
+    };
+  }, [syncPrintPageStyle, items.length, showGstBreakdown, demoItemCount, editCustomerName, editInvoice]);
+
+  const handlePaperSelect = (nextType: string) => {
+    setActivePaperType(nextType);
+    syncDocumentPageStyle(nextType, receiptRef.current);
+    onPaperSizeChange?.(nextType);
+  };
+
+  const handlePrint = () => {
+    triggerPrintWithSyncedStyles(syncPrintPageStyle);
+  };
 
   // Determine active shop for receipt header & signature
   const activeShop = settings?.shops?.find(
@@ -6998,8 +7189,8 @@ function ReceiptScreen({ receiptData, saleStatus, settings, onBack }: {
       });
 
   return (
-    <div className="flex-1 overflow-y-auto p-6 flex justify-center bg-gray-100 print:bg-white print:p-0">
-      <div className={`mx-auto ${layoutClass}`}>
+    <div className="receipt-screen-scroll flex-1 overflow-y-auto p-4 sm:p-6 flex justify-center bg-gray-100 print:bg-white print:p-0">
+      <div className="receipt-screen-frame mx-auto w-full max-w-[820px]">
         {/* Success Banner */}
         {showSuccessBanner && (
           <div className="mb-4 p-4 bg-green-50 border border-green-200 rounded-xl flex items-center gap-3 animate-in fade-in slide-in-from-top-4 duration-500 print:hidden shadow-sm">
@@ -7015,9 +7206,24 @@ function ReceiptScreen({ receiptData, saleStatus, settings, onBack }: {
 
         {/* Actions */}
         <div className="flex flex-wrap gap-2 mb-3 print:hidden items-center">
-          <button onClick={() => window.print()} className="flex items-center gap-2 px-4 py-2 bg-blue-900 text-white rounded-lg text-sm font-medium hover:bg-blue-800 transition-colors">
-            <Printer className="w-4 h-4" /> Print {printType}
+          <button onClick={handlePrint} className="flex items-center gap-2 px-4 py-2 bg-blue-900 text-white rounded-lg text-sm font-medium hover:bg-blue-800 transition-colors">
+            <Printer className="w-4 h-4" /> Print {activePaper.shortLabel}
           </button>
+          <div className="flex items-center gap-1.5 bg-white border border-gray-300 rounded-lg px-2.5 py-1.5">
+            <span className="text-xs font-medium text-gray-500">Paper:</span>
+            <select
+              aria-label="Paper Size"
+              value={activePaperType}
+              onChange={(e) => handlePaperSelect(e.target.value)}
+              className="text-xs font-semibold text-gray-800 bg-transparent focus:outline-none cursor-pointer"
+            >
+              <option value="Inkjet / Laser (A4)">A4 (210 × 297 mm)</option>
+              <option value="Inkjet / Laser (A5)">A5 (148 × 210 mm)</option>
+              <option value="Thermal (80mm)">Thermal (80mm)</option>
+              <option value="Thermal (58mm)">Thermal (58mm)</option>
+            </select>
+            <span className="text-[10px] font-mono text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded">{activePaper.sizeBadge}</span>
+          </div>
           <button
             onClick={() => setShowEditPanel(p => !p)}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors border ${
@@ -7159,19 +7365,24 @@ function ReceiptScreen({ receiptData, saleStatus, settings, onBack }: {
         <div className="text-xs text-muted-foreground mb-4 print:hidden">{saleStatus}</div>
 
         {/* Printable Container */}
-        <div id="printable-receipt" className={`bg-white border border-gray-300 shadow-xl print:shadow-none print:border-none mx-auto ${isThermal ? 'text-[8px] p-2 thermal-receipt' : 'text-[10px] p-4'} ${layoutClass}`} style={{ fontFamily: "Inter, sans-serif" }}>
+        <div
+          ref={receiptRef}
+          id="printable-receipt"
+          className={`svp-invoice paper-${activePaper.key} density-${densityTier} bg-white border border-gray-300 shadow-xl print:shadow-none print:border-none mx-auto ${isThermal ? "thermal-receipt" : ""}`}
+          style={{ fontFamily: "Inter, sans-serif" }}
+        >
 
           {/* Header */}
-          <div className={`receipt-header-block flex items-start gap-4 p-5 pb-4 border-b-2 border-blue-900 ${isThermal ? 'flex-col items-center text-center p-2' : ''}`}>
+          <div className="receipt-header-block flex items-start border-b-2 border-blue-900">
             {(rs.printLogo !== false) && (
-              <div className="w-14 h-14 bg-blue-900 text-white flex items-center justify-center rounded flex-shrink-0">
-                {settings?.logo ? <img src={settings.logo} className="w-full h-full object-contain p-0.5 bg-white rounded" /> : <Tag className="w-6 h-6" />}
+              <div className="receipt-logo-box bg-blue-900 text-white flex items-center justify-center rounded flex-shrink-0">
+                {settings?.logo ? <img src={settings.logo} className="w-full h-full object-contain p-0.5 bg-white rounded" /> : <Tag className="w-5 h-5" />}
               </div>
             )}
-            <div className="flex-1">
-              <h1 className="text-xl font-bold text-blue-900 uppercase leading-none tracking-tight">{activeShop.name}</h1>
-              <p className="text-blue-600 font-medium text-[10px] mt-1 tracking-wide">{settings?.shopSubtitle || "Books | Stationery | Office Supplies | Gifts"}</p>
-              <div className="text-[10px] text-gray-700 mt-2 space-y-0.5 leading-tight">
+            <div className="flex-1 min-w-0">
+              <h1 className="receipt-shop-name font-bold text-blue-900 uppercase tracking-tight">{activeShop.name}</h1>
+              <p className="receipt-shop-sub text-blue-600 font-medium tracking-wide">{settings?.shopSubtitle || "Books | Stationery | Office Supplies | Gifts"}</p>
+              <div className="receipt-shop-meta text-gray-700">
                 <p>{activeShop.address}</p>
                 <p>Ph: +91 {activeShop.phone}</p>
                 <p className="font-semibold text-blue-900">GSTIN: {activeShop.gstIn}</p>
@@ -7179,147 +7390,145 @@ function ReceiptScreen({ receiptData, saleStatus, settings, onBack }: {
             </div>
           </div>
 
-          <div className="receipt-title-block bg-blue-900 text-white text-center py-1 font-bold text-xs tracking-widest uppercase">
+          <div className="receipt-title-block bg-blue-900 text-white text-center font-bold tracking-widest uppercase">
             {displayTitle}
           </div>
 
           {/* Info Section */}
-          <div className="receipt-info-block p-4 grid grid-cols-2 gap-4 text-[10px]">
+          <div className="receipt-info-block">
             <div>
-              <table className="text-gray-800 font-medium">
+              <table className="text-gray-800 font-medium w-full">
                 <tbody>
-                  <tr><td className="pr-3 pb-1 text-gray-500">{receipt.billNumber ? "Bill No:" : "Invoice No:"}</td><td className="pb-1 font-bold">{editInvoice}</td></tr>
-                  <tr><td className="pr-3 pb-1 text-gray-500">Date:</td><td className="pb-1">{editDate}</td></tr>
-                  <tr><td className="pr-3 pb-1 text-gray-500">Time:</td><td className="pb-1">{editTime}</td></tr>
-                  {showPayment && <tr><td className="pr-3 text-gray-500">Payment:</td><td className="font-bold">{receipt.paymentMethod}</td></tr>}
+                  <tr><td className="pr-2 text-gray-500 whitespace-nowrap w-20">{receipt.billNumber ? "Bill No:" : "Invoice No:"}</td><td className="font-bold">{editInvoice}</td></tr>
+                  <tr><td className="pr-2 text-gray-500 whitespace-nowrap">Date:</td><td>{editDate}</td></tr>
+                  <tr><td className="pr-2 text-gray-500 whitespace-nowrap">Time:</td><td>{editTime}</td></tr>
+                  {showPayment && <tr><td className="pr-2 text-gray-500 whitespace-nowrap">Payment:</td><td className="font-bold">{receipt.paymentMethod}</td></tr>}
                 </tbody>
               </table>
             </div>
             <div>
               <table className="text-gray-800 font-medium w-full">
                 <tbody>
-                  {rs.showCustomerName !== false && <tr><td className="pr-3 pb-1 text-gray-500 w-16">Customer:</td><td className="pb-1 font-bold text-blue-900">{editCustomerName}</td></tr>}
-                  {rs.showCustomerType !== false && <tr><td className="pr-3 pb-1 text-gray-500 w-16">Type:</td><td className="pb-1 font-medium text-gray-700">{receipt.customerType || "Retail Customer"}</td></tr>}
-                  {rs.showCompanyName !== false && <tr><td className="pr-3 pb-1 text-gray-500 align-top">Company:</td><td className="pb-1">{(receipt as any).customerCompany || "--"}</td></tr>}
-                  {rs.showGstNumber !== false && <tr><td className="pr-3 text-gray-500">GSTIN:</td><td>{(receipt as any).customerGstin || "--"}</td></tr>}
+                  {rs.showCustomerName !== false && <tr><td className="pr-2 text-gray-500 whitespace-nowrap w-20">Customer:</td><td className="font-bold text-blue-900">{editCustomerName}</td></tr>}
+                  {rs.showCustomerType !== false && <tr><td className="pr-2 text-gray-500 whitespace-nowrap">Type:</td><td className="font-medium text-gray-700">{receipt.customerType || "Retail Customer"}</td></tr>}
+                  {rs.showCompanyName !== false && <tr><td className="pr-2 text-gray-500 align-top whitespace-nowrap">Company:</td><td>{(receipt as any).customerCompany || "--"}</td></tr>}
+                  {rs.showGstNumber !== false && <tr><td className="pr-2 text-gray-500 whitespace-nowrap">GSTIN:</td><td>{(receipt as any).customerGstin || "--"}</td></tr>}
                 </tbody>
               </table>
             </div>
           </div>
 
           {/* Items Table */}
-          <div className="px-4 mb-3">
-            <table className="w-full border-collapse text-[10px] receipt-table">
+          <div className="receipt-table-wrap">
+            <table className="w-full border-collapse receipt-table">
               <thead>
                 <tr className="bg-gray-100 text-blue-900 font-bold border-y-2 border-blue-900">
-                  {rs.showSNo !== false && <th className="py-1.5 px-1 text-center w-8">S.No</th>}
-                  {rs.showItemName !== false && <th className="py-1.5 px-2 text-left">Item Name</th>}
-                  {rs.showQuantity !== false && <th className="py-1.5 px-1 text-center w-10">Qty</th>}
-                  {rs.showRate !== false && <th className="py-1.5 px-1 text-right w-12">Rate</th>}
-                  {(showGstBreakdown && rs.showGstPercent !== false) && <th className="py-1.5 px-1 text-center w-12">GST%</th>}
-                  {rs.showAmount !== false && <th className="py-1.5 px-1 text-right w-16">Amount</th>}
+                  {rs.showSNo !== false && <th className="receipt-col-num text-center w-8">S.No</th>}
+                  {rs.showItemName !== false && <th className="receipt-col-name text-left">Item Name</th>}
+                  {rs.showQuantity !== false && <th className="receipt-col-num text-center w-10">Qty</th>}
+                  {rs.showRate !== false && <th className="receipt-col-num text-right w-14">Rate</th>}
+                  {(showGstBreakdown && rs.showGstPercent !== false) && <th className="receipt-col-num text-center w-12">GST%</th>}
+                  {rs.showAmount !== false && <th className="receipt-col-num text-right w-16">Amount</th>}
                 </tr>
               </thead>
               <tbody className="receipt-table-body border-b-2 border-blue-900">
                 {items.map((item, i) => (
-                  <tr key={i} className="text-gray-800 receipt-item-row hover:bg-gray-50/50 print:hover:bg-transparent">
-                    {rs.showSNo !== false && <td className="py-1 px-1 text-center align-top">{i + 1}</td>}
-                    {rs.showItemName !== false && <td className="py-1 px-2 font-medium text-gray-900 align-top">{item.name}</td>}
-                    {rs.showQuantity !== false && <td className="py-1 px-1 text-center font-semibold align-top">{item.qty}</td>}
-                    {rs.showRate !== false && <td className="py-1 px-1 text-right align-top">{item.rate.toFixed(2)}</td>}
-                    {(showGstBreakdown && rs.showGstPercent !== false) && <td className="py-1 px-1 text-center text-gray-500 align-top">{item.gst ?? 0}%</td>}
-                    {rs.showAmount !== false && <td className="py-1 px-1 text-right font-bold align-top">{item.amount.toFixed(2)}</td>}
+                  <tr
+                    key={i}
+                    className={`text-gray-800 receipt-item-row hover:bg-gray-50/50 print:hover:bg-transparent ${tailBreakIdx === i ? "receipt-row-page-break" : ""}`}
+                  >
+                    {rs.showSNo !== false && <td className="receipt-col-num text-center align-top tabular-nums">{i + 1}</td>}
+                    {rs.showItemName !== false && <td className="receipt-col-name font-medium text-gray-900 align-top">{item.name}</td>}
+                    {rs.showQuantity !== false && <td className="receipt-col-num text-center font-semibold align-top tabular-nums">{item.qty}</td>}
+                    {rs.showRate !== false && <td className="receipt-col-num text-right align-top tabular-nums">{item.rate.toFixed(2)}</td>}
+                    {(showGstBreakdown && rs.showGstPercent !== false) && <td className="receipt-col-num text-center text-gray-500 align-top tabular-nums">{item.gst ?? 0}%</td>}
+                    {rs.showAmount !== false && <td className="receipt-col-num text-right font-bold align-top tabular-nums">{item.amount.toFixed(2)}</td>}
                   </tr>
                 ))}
               </tbody>
-              <tfoot className="receipt-table-spacer print:table-footer-group hidden print:table-footer-group">
-                <tr>
-                  <td colSpan={6} style={{ height: "3mm", padding: 0, margin: 0, border: "none" }}></td>
-                </tr>
-              </tfoot>
             </table>
           </div>
 
           {/* Bottom Block (Totals + Words + Terms + Signatures + Thank You) */}
           <div className="receipt-bottom-block">
             {/* Summary & Amount in Words */}
-            <div className="px-4 flex gap-4">
-              <div className="w-[55%]">
+            <div className="receipt-summary-grid">
+              <div className="receipt-words-col">
                 {rs.showAmountInWords !== false && (
-                  <div className="border border-gray-200 rounded p-2 bg-gray-50 mb-3">
-                    <p className="text-blue-900 font-bold text-[9px] mb-1">Amount in Words :</p>
-                    <p className="font-bold text-[10px] text-gray-800 leading-tight">{amountInWords(total)}</p>
+                  <div className="border border-gray-200 rounded p-1.5 bg-gray-50 mb-1.5">
+                    <p className="text-blue-900 font-bold text-[0.85em] mb-0.5">Amount in Words :</p>
+                    <p className="font-bold text-[0.95em] text-gray-800 leading-tight">{amountInWords(total)}</p>
                   </div>
                 )}
                 {rs.termsConditions && (
-                  <div className="mb-2">
-                    <p className="text-[9px] font-bold text-gray-700">Terms & Conditions:</p>
-                    <p className="text-[9px] text-gray-600 whitespace-pre-wrap">{rs.termsConditions}</p>
+                  <div className="mb-1">
+                    <p className="text-[0.85em] font-bold text-gray-700">Terms & Conditions:</p>
+                    <p className="text-[0.85em] text-gray-600 whitespace-pre-wrap">{rs.termsConditions}</p>
                   </div>
                 )}
               </div>
 
-              <div className="w-[45%]">
-                <table className="w-full text-[10px] font-medium text-gray-800">
+              <div className="receipt-totals-col">
+                <table className="receipt-totals-table w-full font-medium text-gray-800 tabular-nums">
                   <tbody>
-                    {rs.showSubtotal !== false && <tr><td className="py-1">Subtotal</td><td className="text-right">₹{subtotal.toFixed(2)}</td></tr>}
-                    {(rs.showSummaryDiscount !== false && discAmt > 0) && <tr><td className="py-1 text-green-700">Discount</td><td className="text-right text-green-700">- ₹{discAmt.toFixed(2)}</td></tr>}
-                    {(showGstBreakdown && rs.showTaxableAmount !== false) && <tr><td className="py-1 text-gray-500">Taxable Amount</td><td className="text-right text-gray-500">₹{taxable.toFixed(2)}</td></tr>}
+                    {rs.showSubtotal !== false && <tr><td>Subtotal</td><td className="text-right">₹{subtotal.toFixed(2)}</td></tr>}
+                    {(rs.showSummaryDiscount !== false && discAmt > 0) && <tr><td className="text-green-700">Discount</td><td className="text-right text-green-700">- ₹{discAmt.toFixed(2)}</td></tr>}
+                    {(showGstBreakdown && rs.showTaxableAmount !== false) && <tr><td className="text-gray-500">Taxable Amount</td><td className="text-right text-gray-500">₹{taxable.toFixed(2)}</td></tr>}
                     {showGstBreakdown && Object.entries(gstSummary).flatMap(([rateStr, data]) => {
                       const rate = Number(rateStr);
                       const halfRate = rate / 2;
                       const halfTax = data.tax / 2;
                       const res = [];
-                      if (rs.showCgst !== false) res.push(<tr key={`cgst-${rate}`}><td className="py-1 text-gray-500">CGST @ {halfRate}%</td><td className="text-right text-gray-500">₹{halfTax.toFixed(2)}</td></tr>);
-                      if (rs.showSgst !== false) res.push(<tr key={`sgst-${rate}`}><td className="py-1 text-gray-500">SGST @ {halfRate}%</td><td className="text-right text-gray-500">₹{halfTax.toFixed(2)}</td></tr>);
+                      if (rs.showCgst !== false) res.push(<tr key={`cgst-${rate}`}><td className="text-gray-500">CGST @ {halfRate}%</td><td className="text-right text-gray-500">₹{halfTax.toFixed(2)}</td></tr>);
+                      if (rs.showSgst !== false) res.push(<tr key={`sgst-${rate}`}><td className="text-gray-500">SGST @ {halfRate}%</td><td className="text-right text-gray-500">₹{halfTax.toFixed(2)}</td></tr>);
                       return res;
                     })}
                     {(showGstBreakdown && totalGstAmount > 0 && rs.showTotalGst !== false) && (
-                      <tr><td className="py-1 font-semibold text-blue-800">Total GST</td><td className="text-right font-semibold text-blue-800">₹{totalGstAmount.toFixed(2)}</td></tr>
+                      <tr><td className="font-semibold text-blue-800">Total GST</td><td className="text-right font-semibold text-blue-800">₹{totalGstAmount.toFixed(2)}</td></tr>
                     )}
                   </tbody>
                 </table>
                 {rs.showGrandTotal !== false && (
-                  <div className="border-t-2 border-blue-900 pt-2 flex items-center justify-between text-sm text-blue-900 font-black">
-                    <span>GRAND TOTAL <span className="text-[9px] font-bold text-blue-700">(Including GST)</span></span>
-                    <span className="flex items-center"><span className="mr-0.5 font-sans">₹</span>{total.toFixed(2)}</span>
+                  <div className="receipt-grand-total border-t-2 border-blue-900 flex items-center justify-between text-blue-900 font-black tabular-nums">
+                    <span>GRAND TOTAL <span className="text-[0.68em] font-bold text-blue-700">(Incl. GST)</span></span>
+                    <span className="flex items-center whitespace-nowrap"><span className="mr-0.5 font-sans">₹</span>{total.toFixed(2)}</span>
                   </div>
                 )}
               </div>
             </div>
 
             {/* Footer Signatures & Text */}
-            <div className="px-4 mt-8 flex justify-between items-end border-b border-gray-200 pb-6 mb-2">
-              <div className="w-56 text-center">
+            <div className="receipt-sign-row border-b border-gray-200">
+              <div className="receipt-sign-spacer">
                 {/* Customer signature removed as requested */}
               </div>
-              <div className="w-56 text-center">
+              <div className="receipt-sign-box">
                 {rs.showAuthorizedSignature !== false && (
                   <>
-                    <p className="font-bold text-blue-900 text-[10px] mb-6 tracking-wide">For {activeShop.name}</p>
-                    <div className="flex justify-center mb-1 h-8">
-                      {settings?.signature ? <img src={settings.signature} className="h-full mix-blend-multiply" /> : <div className="text-blue-900 opacity-30 text-lg" style={{ fontFamily: "cursive" }}>Sign</div>}
+                    <p className="receipt-sign-title font-bold text-blue-900 tracking-wide">For {activeShop.name}</p>
+                    <div className="receipt-sign-img-wrap flex justify-center mb-0.5">
+                      {settings?.signature ? <img src={settings.signature} className="h-full max-w-full object-contain mix-blend-multiply" /> : <div className="text-blue-900 opacity-30 text-sm self-end" style={{ fontFamily: "cursive" }}>Sign</div>}
                     </div>
-                    <div className="border-t border-dashed border-gray-400 w-full mb-1"></div>
-                    <p className="font-bold text-gray-800 text-[9px]">Authorized Signature</p>
+                    <div className="border-t border-dashed border-gray-400 w-full mb-0.5"></div>
+                    <p className="font-bold text-gray-800 text-[0.85em]">Authorized Signature</p>
                   </>
                 )}
               </div>
             </div>
 
             {/* Bottom Message */}
-            <div className="text-center pb-4">
+            <div className="receipt-thankyou-block text-center">
               {(rs.showThankYou !== false && rs.thankYouMessage) && (
-                <p className="text-[12px] font-bold text-blue-900 uppercase tracking-widest">{rs.thankYouMessage}</p>
+                <p className="receipt-thankyou-title font-bold text-blue-900 uppercase tracking-widest">{rs.thankYouMessage}</p>
               )}
               {(rs.showThankYou !== false && !rs.thankYouMessage) && (
-                <p className="text-[12px] font-bold text-blue-900 uppercase tracking-widest">Thank You For Your Purchase</p>
+                <p className="receipt-thankyou-title font-bold text-blue-900 uppercase tracking-widest">Thank You For Your Purchase</p>
               )}
               {rs.footerText && (
-                <p className="text-[10px] text-gray-600 mt-0.5">{rs.footerText}</p>
+                <p className="receipt-thankyou-sub text-gray-600 mt-0.5">{rs.footerText}</p>
               )}
               {!rs.footerText && rs.showThankYou !== false && (
-                <p className="text-[10px] text-gray-600 mt-0.5">Visit Again</p>
+                <p className="receipt-thankyou-sub text-gray-600 mt-0.5">Visit Again</p>
               )}
             </div>
           </div>
@@ -8519,12 +8728,38 @@ export default function App() {
       .then(data => {
         if (data.settings) {
           console.log("[App] Loaded settings from backend:", JSON.stringify(data.settings));
-          setSettings(prev => ({ ...prev, ...data.settings }));
+          setSettings(prev => {
+            const merged = { ...prev, ...data.settings };
+            try { localStorage.setItem("svp_settings", JSON.stringify(merged)); } catch { /* ignore */ }
+            return merged;
+          });
         }
       })
       .catch(() => {
         console.log("[App] Backend settings unavailable, using localStorage/defaults");
       });
+  }, []);
+
+  // Keep global @page size synchronized with settings.printerType outside ReceiptScreen
+  useEffect(() => {
+    if (screen !== "receipt") {
+      syncDocumentPageStyle(settings.printerType);
+    }
+  }, [settings.printerType, screen]);
+
+  const handlePaperSizeChange = useCallback(async (nextPaperType: string) => {
+    setSettings(prev => {
+      const updated = { ...prev, printerType: nextPaperType };
+      try { localStorage.setItem("svp_settings", JSON.stringify(updated)); } catch { /* ignore */ }
+      return updated;
+    });
+    try {
+      await fetch("/api/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ printerType: nextPaperType }),
+      });
+    } catch { /* ignore offline fallback */ }
   }, []);
 
   // Global Keep-Alive Ping to prevent Render server from sleeping when tab is open
@@ -8707,6 +8942,7 @@ export default function App() {
             receiptData={receiptData}
             saleStatus={saleStatus}
             settings={settings}
+            onPaperSizeChange={handlePaperSizeChange}
             onBack={() => {
               if (receiptData?.invoice === "PREVIEW") {
                 setScreen("pos");

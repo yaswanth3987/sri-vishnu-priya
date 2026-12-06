@@ -3,12 +3,6 @@
 @import './tailwind.css';
 @import './theme.css';
 
-@media print {
-  @page {
-    size: auto;
-    margin-top: 5mm;
-    margin-bottom: 7mm;
-    margin-left: 8mm;
-    margin-right: 8mm;
-  }
+@page {
+  margin: 7mm 8mm;
 }
