@@ -9856,31 +9856,6 @@
       "paymentMethod": "Cash",
       "billType": "Cash Bill",
       "status": "active"
-    },
-    {
-      "id": 138,
-      "billNumber": 1,
-      "billDate": "2026-11-22",
-      "customer": "Retail Customer",
-      "customerType": "Retail Customer",
-      "customerCompany": "",
-      "billingCompany": "",
-      "items": [
-        {
-          "id": 30,
-          "name": "Double sided tape",
-          "price": 50,
-          "qty": 1,
-          "category": "Stationery",
-          "gst": 0
-        }
-      ],
-      "subtotal": 50,
-      "tax": 0,
-      "total": 50,
-      "billType": "Cash Bill",
-      "paymentMethod": "Cash",
-      "createdAt": "2026-11-23T15:03:32.367Z"
     }
   ],
   "purchases": [
